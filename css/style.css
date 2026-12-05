@@ -1,0 +1,71 @@
+/* Sortiernetzwerk: App-eigenes. Farben und Grundregeln aus design.css (nicht ändern). */
+@font-face { font-family: "Andika"; font-weight: 400; font-display: swap; src: url("../schriften/andika-400.woff2") format("woff2"); }
+@font-face { font-family: "Andika"; font-weight: 700; font-display: swap; src: url("../schriften/andika-700.woff2") format("woff2"); }
+[hidden] { display: none !important; }
+body { background: var(--hg); padding: 0 var(--a-2) var(--a-2); }
+h1 { margin: 0; font-size: var(--gr-3); line-height: 1.2; font-weight: 400; }
+b.norm { font-weight: 400; color: var(--akzent-text); }
+
+.kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--a-2); padding: calc(env(safe-area-inset-top, 0px) + var(--a-2)) 0 var(--a-2); }
+.reiter { display: flex; gap: var(--a-1); }
+.reiter .knopf[aria-selected="true"] { background: var(--app-akzent); border-color: var(--dunkelblau); }
+
+.zweispaltig { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--a-3); align-items: start; }
+@media (min-width: 900px) { .zweispaltig { grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); } }
+
+.karte { background: var(--karte); border: 2px solid var(--linie); border-radius: var(--rundung-gross); padding: var(--a-2); margin: 0; min-width: 0; }
+fieldset.karte legend { padding: 0 var(--a-1); color: var(--leise); }
+.dia { padding: var(--a-1); text-align: center; }
+.steuerung { display: flex; flex-direction: column; gap: var(--a-2); }
+.hinweis { margin: 0; font-size: var(--gr-2); line-height: 1.35; }
+.reihe { display: flex; flex-wrap: wrap; gap: var(--a-1); }
+.reihe > .knopf { flex: 1 1 140px; }
+label { display: flex; flex-wrap: wrap; align-items: center; gap: var(--a-1); }
+label.wahl { gap: var(--a-1); min-height: 48px; }
+input[type=checkbox] { width: 28px; height: 28px; accent-color: var(--blau); }
+select, input[type=number] { min-height: 48px; border: 2px solid var(--rand); border-radius: var(--rundung); background: var(--karte); padding: 0 var(--a-1); }
+fieldset.karte > label + label { margin-top: var(--a-1); }
+
+.zahlen { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--a-1); margin-bottom: var(--a-2); }
+.zahlen input { width: 100%; text-align: center; font-size: var(--gr-2); padding: 0; }
+
+.erklaerung { margin: 0; min-height: 4.2em; font-size: var(--gr-2); line-height: 1.35; padding: var(--a-2); background: var(--flaeche-2); border-radius: var(--rundung); }
+.erklaerung.richtig { background: var(--hellgruen); color: var(--dunkelblau); }
+.erklaerung.nochmal { background: var(--orange); color: var(--dunkelblau); }
+
+.leitungen { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--a-1); }
+.leitungen .knopf { padding: 0; font-size: var(--gr-2); }
+.leitungen .knopf.gewaehlt { background: var(--gelb); border-color: var(--dunkelblau); }
+.zaehler { margin: 0; font-size: var(--gr-2); }
+.ergebnis { min-height: 1em; display: flex; flex-direction: column; gap: var(--a-1); }
+.ergebnis p { margin: 0; padding: var(--a-2); border-radius: var(--rundung); font-size: var(--gr-1); line-height: 1.4; }
+.ergebnis .gut { background: var(--hellgruen); color: var(--dunkelblau); }
+.ergebnis .schief { background: var(--orange); color: var(--dunkelblau); }
+.ergebnis .info { background: var(--flaeche-2); }
+.aufgaben summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; }
+.aufgaben ol { margin: var(--a-1) 0 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: var(--a-1); }
+
+.fuss { margin-top: var(--a-3); color: var(--leise); font-size: 16px; }
+
+/* ---------- Bild ---------- */
+.dia { overflow-x: auto; }
+.dia svg { width: 100%; min-width: 500px; height: auto; display: block; }
+.dia svg text { font-family: var(--schrift); fill: var(--text); }
+.dia .kante { fill: none; stroke: var(--rand); stroke-width: 3; stroke-linecap: round; }
+.dia .spitze { fill: var(--rand); }
+.dia .kasten { fill: var(--karte); stroke: var(--text); stroke-width: 2.5; }
+.dia .kastenzahl { font-size: 15px; fill: var(--leise); text-anchor: middle; dominant-baseline: central; }
+.dia .etikett { font-size: 18px; fill: var(--text); }
+.dia .schichtname { font-size: 15px; fill: var(--leise); }
+.dia .vgl .knoten { fill: var(--karte); stroke: var(--text); stroke-width: 3; }
+.dia .vgl .halo { fill: transparent; }
+.dia .vgl.aktiv .halo, .dia .vgl.naechste .halo { fill: var(--gelb); }
+.dia .vgl.naechste .halo { opacity: .65; }
+.dia .vgl.ueberfluessig .halo { fill: var(--orange); }
+.dia .vgl.zukunft .knoten { opacity: .55; }
+.dia.bau .vgl { cursor: pointer; }
+.dia .tok { transition: transform .7s ease; }
+.dia .tok circle { fill: var(--hellblau); stroke: var(--dunkelblau); stroke-width: 2.5; }
+.dia .tok text { fill: var(--dunkelblau); font-size: 20px; text-anchor: middle; dominant-baseline: central; }
+.dia .tok.sortiert circle { fill: var(--gruen); }
+.dia .tok.falsch circle { fill: var(--orange); }

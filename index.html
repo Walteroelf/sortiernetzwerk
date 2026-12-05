@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Sortiernetzwerk</title>
+<meta name="apple-mobile-web-app-title" content="Sortiernetzwerk">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="stylesheet" href="design.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="kopf">
+  <h1>Sortiernetzwerk</h1>
+  <nav class="reiter" role="tablist" aria-label="Bereiche">
+    <button class="knopf" role="tab" id="tabLauf" aria-selected="true" aria-controls="lauf">Durchlauf</button>
+    <button class="knopf leise" role="tab" id="tabBau" aria-selected="false" aria-controls="bau">Selbst bauen</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ================= Durchlauf ================= -->
+  <section id="lauf" role="tabpanel" aria-labelledby="tabLauf">
+    <div class="zweispaltig">
+      <div class="karte dia" id="diaLauf"></div>
+      <div class="steuerung">
+        <p class="hinweis">In jedem Kreis vergleichen zwei Zahlen. Die <b class="norm">kleinere</b> geht nach <b class="norm">oben</b>, die größere nach unten.</p>
+
+        <fieldset class="karte">
+          <legend>Sechs Zahlen</legend>
+          <div class="zahlen" id="zahlen"></div>
+          <div class="reihe">
+            <button id="mischen" class="knopf leise">
+              <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>
+              Mischen</button>
+            <button id="umgekehrt" class="knopf leise">Umgekehrt</button>
+          </div>
+        </fieldset>
+
+        <fieldset class="karte">
+          <legend>Schritte</legend>
+          <label>Ein Schritt ist
+            <select id="schritt"><option value="einzeln">ein Vergleich</option><option value="schicht">eine Schicht (alle zugleich)</option></select>
+          </label>
+          <label class="wahl"><input type="checkbox" id="raten"> Ich rate zuerst: tauschen oder bleiben?</label>
+        </fieldset>
+
+        <p id="erklaerung" class="erklaerung" role="status" aria-live="polite"></p>
+
+        <div class="reihe" id="ratenKnoepfe" hidden>
+          <button id="tauschen" class="knopf gelb">Tauschen</button>
+          <button id="bleiben" class="knopf gelb">Bleiben</button>
+        </div>
+        <div class="reihe" id="gehKnoepfe">
+          <button id="zurueck" class="knopf leise">
+            <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+            Zurück</button>
+          <button id="weiter" class="knopf gruen">Weiter
+            <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+        <div class="reihe">
+          <button id="vonVorn" class="knopf leise">Von vorn</button>
+          <button id="durch" class="knopf leise">Ganz durch</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Selbst bauen ================= -->
+  <section id="bau" role="tabpanel" aria-labelledby="tabBau" hidden>
+    <div class="zweispaltig">
+      <div class="karte dia" id="diaBau"></div>
+      <div class="steuerung">
+        <p class="hinweis" id="bauHinweis">Tippe nacheinander auf <b class="norm">zwei Leitungen</b>. Dazwischen entsteht ein Kreis (ein Vergleich). Tippe auf einen Kreis im Bild, dann ist er wieder weg.</p>
+
+        <fieldset class="karte">
+          <legend>Neuer Vergleich</legend>
+          <div class="leitungen" id="leitungen"></div>
+        </fieldset>
+
+        <p id="zaehler" class="zaehler" aria-live="polite"></p>
+
+        <div class="reihe">
+          <button id="rueckgaengig" class="knopf leise">Rückgängig</button>
+          <button id="leeren" class="knopf leise">Alles löschen</button>
+        </div>
+
+        <fieldset class="karte">
+          <legend>Fertiges Netzwerk laden</legend>
+          <div class="reihe">
+            <button class="knopf leise" data-vorlage="schulhof">Schulhof-Netz</button>
+            <button class="knopf leise" data-vorlage="optimal">Kurzes Netz</button>
+            <button class="knopf leise" data-vorlage="blasen">Blasen-Netz</button>
+          </div>
+        </fieldset>
+
+        <div class="reihe">
+          <button id="pruefen" class="knopf gruen">Prüfen</button>
+          <button id="noetig" class="knopf leise">Ist jeder Vergleich nötig?</button>
+        </div>
+        <div id="ergebnis" class="ergebnis" role="status" aria-live="polite"></div>
+
+        <details class="karte aufgaben">
+          <summary>Forscheraufgaben</summary>
+          <ol>
+            <li>Baue ein Netzwerk, das alle 6 Zahlen sortiert. Drücke dann auf „Prüfen“.</li>
+            <li>Wie viele Vergleiche brauchst du? Lade das „Blasen-Netz“: Es braucht 15. Geht es mit weniger?</li>
+            <li>Nimm bei einem fertigen Netz einen Vergleich weg. Prüfe: Geht es noch? Tippe auf „Beispiel ansehen“ und schau, wo es schiefgeht.</li>
+            <li>Schau auf die Schichten. Das Schulhof-Netz hat 12 Vergleiche, aber nur 5 Schichten. Wie geht das?</li>
+            <li>Welche Zahl landet immer ganz oben? Welche immer ganz unten?</li>
+            <li>Baue ein Netzwerk für 6 Zahlen mit möglichst wenigen Schichten.</li>
+          </ol>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="fuss">© 2026 Walteroelf · Work in Progress · <a href="LICENSE.md">CC BY-NC-SA 4.0</a><span id="offline"></span></footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>
