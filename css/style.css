@@ -120,3 +120,14 @@ dialog select { max-width: 100%; }
   #druck p { margin: 0 0 8px; font-size: 16px; }
   #druck svg { max-height: 150mm; }
 }
+
+/* ---------- Deutlich sehen, wer dran ist ---------- */
+.pt { fill: var(--dunkelblau); stroke: none; }
+.dia .tok.dim { opacity: .3; }
+.dia .tok.fokus circle:first-child { fill: var(--gelb); stroke: var(--dunkelblau); stroke-width: 4; }
+.karten { display: flex; flex-direction: column; gap: var(--a-1); }
+.zahlkarte { display: flex; align-items: center; justify-content: center; min-height: 112px; background: var(--karte); border: 3px solid var(--rand); border-radius: var(--rundung-gross); padding: var(--a-1); }
+.zahlkarte svg { height: 96px; width: 96px; }
+.zahlkarte circle:first-child { fill: var(--gelb); stroke: var(--dunkelblau); stroke-width: 3; }
+.zahlkarte text { fill: var(--dunkelblau); font-family: var(--schrift); font-size: 44px; text-anchor: middle; dominant-baseline: central; }
+.zahlkarte.wackel { animation: wackel .4s ease; }

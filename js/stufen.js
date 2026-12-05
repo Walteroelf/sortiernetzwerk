@@ -98,73 +98,89 @@ auswahlEreignis(hostS1, (k, g) => {
 $("hauptS1").onclick = () => { if (S1.fertig) s1Neu(); else s1Zeige(false); };
 
 // ---------- Stufe 2: kleines Netz ----------
+// Bei jedem Kreis: Die zwei Zahlen, die dran sind, stehen groß unter dem Bild. Die kleinere antippen.
 const NETZ4 = [[0, 1], [2, 3], [0, 2], [1, 3], [1, 2]];
-const S2 = { netz: NETZ4, lay: layout(NETZ4, 4), werte: [], phase: "tipp", pos: 0, tipp: -1 };
+const S2 = { netz: NETZ4, lay: layout(NETZ4, 4), werte: [], phase: "frage", pos: 0 };
 const hostS2 = $("diaS2");
 
-function s2Frage() {
-  const it = S2.lay.ord[S2.pos], an = ablauf(S2.lay, S2.werte, S2.pos).an;
-  return `Oben ${wort(an[it.i].v)}, unten ${wort(an[it.j].v)}. Tauschen oder bleiben?`;
+function grosseZahl(v) {
+  const kinder = einst.anzeige === "punkte" ? punkte(v, 34) : [text(v, {})];
+  return el("svg", { viewBox: "-40 -40 80 80", "aria-hidden": "true" }, [el("circle", { r: 36 }), ...kinder]);
 }
 function s2Neu() {
   do { S2.werte = ziehe(4); } while (sortiert(S2.werte));
-  S2.phase = "tipp"; S2.pos = 0; S2.tipp = -1;
-  zeichne(hostS2, true, { lay: S2.lay, netz: S2.netz, werte: S2.werte, anzeige: einst.anzeige, tr: 17 });
-  s2Zeige("Welche landet ganz oben? Tippe darauf.", "");
+  S2.phase = "frage"; S2.pos = 0;
+  zeichne(hostS2, true, { lay: S2.lay, netz: S2.netz, werte: S2.werte, anzeige: einst.anzeige, tr: 18 });
+  s2Zeige(einst.anzeige === "punkte" ? "Welche hat weniger Punkte? Tippe darauf." : "Welche Zahl ist kleiner? Tippe darauf.", "");
 }
-// Bild und Knöpfe passend zur Phase
+// Bild, Karten und Knopf passend zur Phase
 function s2Zeige(t, art) {
   const L = S2.lay, ende = S2.pos >= L.ord.length;
-  const { toks } = setzeToken(hostS2, L, S2.werte, S2.pos, false);
-  const ok = sortiert(ablauf(L, S2.werte, S2.pos).an.map(x => x.v));
-  toks.forEach(tk => {
-    const g = hostS2.firstChild.querySelector(`.tok[data-t="${tk.k}"]`);
+  const fokus = S2.phase === "frage" ? L.ord[S2.pos] : null;
+  const { an } = ablauf(L, S2.werte, S2.pos);
+  const ok = sortiert(an.map(x => x.v));
+  hostS2.firstChild.querySelectorAll(".tok").forEach(g => {
+    const k = +g.dataset.t, tk = an.find(x => x.k === k);
+    const dran = fokus && (tk.w === fokus.i || tk.w === fokus.j);
+    const [x, y] = dran ? fokusPlatz(fokus, tk) : tokenPlatz(L, tk, ende);
+    g.style.transform = `translate(${x}px, ${y}px)`;
+    g.classList.toggle("fokus", !!dran);
+    g.classList.toggle("dim", !!fokus && !dran);
     g.classList.toggle("sortiert", ende && ok);
-    g.classList.toggle("getippt", tk.k === S2.tipp && !ende);
   });
-  const naechste = S2.phase === "lauf" && !ende ? L.ord[S2.pos].idx : -1;
   const letzte = S2.pos > 0 ? L.ord[S2.pos - 1].idx : -1;
   hostS2.firstChild.querySelectorAll(".vgl").forEach(g => {
-    const idx = +g.dataset.idx, pl = L.ord.findIndex(it => it.idx === idx);
-    g.classList.toggle("aktiv", idx === letzte);
-    g.classList.toggle("naechste", idx === naechste);
-    g.classList.toggle("zukunft", pl >= S2.pos && idx !== naechste);
+    const idx = +g.dataset.idx;
+    g.classList.toggle("aktiv", idx === letzte && !fokus);
+    g.classList.toggle("naechste", !!fokus && idx === fokus.idx);
+    g.classList.toggle("zukunft", L.ord.findIndex(it => it.idx === idx) >= S2.pos && !(fokus && idx === fokus.idx));
   });
-  waehlbar(hostS2, S2.phase === "tipp", k => wort(S2.werte[k]));
-  $("knoepfeS2").hidden = S2.phase !== "lauf";
+  // Große Karten: oben liegt die Zahl auf der oberen Leitung, unten die auf der unteren
+  const karten = $("kartenS2");
+  karten.hidden = !fokus;
+  if (fokus) {
+    [fokus.i, fokus.j].forEach((w, n) => {
+      const b = karten.children[n];
+      b.replaceChildren(grosseZahl(an[w].v));
+      b.dataset.wert = an[w].v;
+      b.setAttribute("aria-label", `${n === 0 ? "Obere" : "Untere"} Zahl: ${wort(an[w].v)}`);
+    });
+  }
   const b = $("hauptS2");
-  if (S2.phase === "tipp") { b.textContent = "Ohne Tipp starten"; b.className = "knopf leise gross"; }
-  else if (S2.phase === "lauf") { b.textContent = "Zeig es mir"; b.className = "knopf leise gross"; }
+  if (S2.phase === "frage") { b.textContent = "Zeig es mir"; b.className = "knopf gelb gross"; }
+  else if (S2.phase === "antwort") { b.textContent = "Weiter"; b.className = "knopf gruen gross"; }
   else { b.textContent = "Nochmal"; b.className = "knopf gruen gross"; }
   melde($("frageS2"), t, art);
 }
-function s2Los(vorsatz) { S2.phase = "lauf"; s2Zeige(vorsatz + s2Frage(), ""); }
-function s2Schritt(vorsatz, art) {
+// Der Kreis rechnet: Die kleinere geht nach oben
+function s2Rechne(selbst) {
+  const it = S2.lay.ord[S2.pos], vor = ablauf(S2.lay, S2.werte, S2.pos).an;
+  const getauscht = vor[it.i].v > vor[it.j].v;
   S2.pos++;
+  let t = (selbst ? "Richtig! " : "") + (getauscht ? "Die kleinere geht nach oben." : "Die kleinere ist schon oben.");
   if (S2.pos >= S2.lay.ord.length) {
     S2.phase = "fertig";
-    const lo = Math.min(...S2.werte);
-    let t = `Fertig! Ganz oben liegt ${wort(lo)}.`;
-    if (S2.tipp >= 0) t += S2.werte[S2.tipp] === lo ? " Du hattest recht!" : ` Du hattest ${wort(S2.werte[S2.tipp])} getippt.`;
-    s2Zeige((vorsatz || "") + t, "richtig");
-  } else s2Zeige(vorsatz + s2Frage(), art);
+    t += ` Fertig! Ganz oben liegt ${wort(Math.min(...S2.werte))}.`;
+  } else S2.phase = "antwort";
+  s2Zeige(t, selbst ? "richtig" : "");
 }
-function s2Antwort(tausch) {
-  const it = S2.lay.ord[S2.pos], an = ablauf(S2.lay, S2.werte, S2.pos).an, a = an[it.i].v, b = an[it.j].v;
-  const soll = a > b;
-  if (tausch === soll) s2Schritt("Richtig! ", "richtig");
-  else melde($("frageS2"), `Schau noch mal: oben ${wort(a)}, unten ${wort(b)}. Die kleinere muss nach oben. ` + (soll ? `${wort(a)} ist größer, also tauschen.` : `${wort(a)} ist schon kleiner, also bleiben.`), "nochmal");
+function s2Weiter() {
+  S2.phase = "frage";
+  s2Zeige(einst.anzeige === "punkte" ? "Welche hat weniger Punkte? Tippe darauf." : "Welche Zahl ist kleiner? Tippe darauf.", "");
 }
-auswahlEreignis(hostS2, k => { if (S2.phase === "tipp") { S2.tipp = k; s2Los(`Du tippst auf ${wort(S2.werte[k])}. `); } });
-$("tauschen2").onclick = () => s2Antwort(true);
-$("bleiben2").onclick = () => s2Antwort(false);
+Array.from($("kartenS2").children).forEach(b => {
+  b.onclick = () => {
+    if (S2.phase !== "frage") return;
+    const it = S2.lay.ord[S2.pos], an = ablauf(S2.lay, S2.werte, S2.pos).an;
+    const lo = Math.min(an[it.i].v, an[it.j].v);
+    if (+b.dataset.wert === lo) s2Rechne(true);
+    else { wackeln(b); melde($("frageS2"), "Schau noch mal. Die andere ist kleiner.", "nochmal"); }
+  };
+});
 $("hauptS2").onclick = () => {
-  if (S2.phase === "tipp") s2Los("");
-  else if (S2.phase === "fertig") s2Neu();
-  else {
-    const it = S2.lay.ord[S2.pos], an = ablauf(S2.lay, S2.werte, S2.pos).an, a = an[it.i].v, b = an[it.j].v;
-    s2Schritt(`Oben ${wort(a)}, unten ${wort(b)}: ` + (a > b ? "Tauschen. " : "Bleiben. "), "");
-  }
+  if (S2.phase === "frage") s2Rechne(false);
+  else if (S2.phase === "antwort") s2Weiter();
+  else s2Neu();
 };
 
 // ---------- Stufe wählen ----------

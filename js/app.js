@@ -63,8 +63,10 @@ function ablauf(lay, werte, pos) {
 function tokenPlatz(lay, t, ende) {
   if (ende) return [lay.outX, laneY(t.w)];
   if (!t.node) return [INX, laneY(t.w)];
-  return [t.node.x + 38, t.node.y + (t.w === t.node.i ? -20 : 20)];
+  return [t.node.x + 40, t.node.y + (t.w === t.node.i ? -22 : 22)];
 }
+// Die zwei Zahlen, die als Nächstes verglichen werden, warten direkt vor dem Kreis
+function fokusPlatz(it, t) { return [it.x - 50, it.y + (t.w === it.i ? -22 : 22)]; }
 
 function sortiert(a) { return a.every((x, k) => k === 0 || a[k - 1] <= x); }
 function laeuft(netz, arr) {
@@ -199,12 +201,16 @@ function aktualisiereLauf() {
   const fertigAbl = ende && lay.ord.length > 0;
   const ok = sortiert(an.map(t => t.v));
   const svg = hostLauf.firstChild;
+  const fokus = raten() && !ende ? lay.ord[p] : null;
   toks.forEach(t => {
     const g = svg.querySelector(`.tok[data-t="${t.k}"]`);
-    const [px, py] = tokenPlatz(lay, t, ende);
+    const dran = fokus && (t.w === fokus.i || t.w === fokus.j);
+    const [px, py] = dran ? fokusPlatz(fokus, t) : tokenPlatz(lay, t, ende);
     g.style.transform = `translate(${px}px, ${py}px)`;
     g.classList.toggle("sortiert", ende && ok);
     g.classList.toggle("falsch", ende && !ok);
+    g.classList.toggle("fokus", !!dran);
+    g.classList.toggle("dim", !!fokus && !dran);
   });
   const aktivSet = new Set(lay.ord.slice(von, p).map(it => it.idx));
   const naechste = raten() && !ende ? lay.ord[p].idx : -1;
