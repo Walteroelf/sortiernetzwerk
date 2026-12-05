@@ -9,13 +9,15 @@ const VORLAGEN = {
   optimal: [[0,5],[1,3],[2,4],[1,2],[3,4],[0,3],[2,5],[0,1],[2,3],[4,5],[1,2],[3,4]],
   blasen: (() => { const l = []; for (let k = N - 1; k >= 1; k--) for (let i = 0; i < k; i++) l.push([i, i + 1]); return l; })(),
 };
-const SPEICHER = "sortiernetzwerk-netz-v1";
+const SPEICHER = "sortiernetzwerk-netz-v2";
 
 const $ = id => document.getElementById(id);
 const SVGNS = "http://www.w3.org/2000/svg";
 
 // ---------- Rechnen ----------
 function schichten(netz, n = N) {
+  // Beim Selberbauen hat jeder Vergleich seine Runde schon: [i, j, runde]
+  if (netz.length && netz.every(c => c.length > 2)) return netz.map((c, idx) => ({ i: c[0], j: c[1], idx, layer: c[2] }));
   const letzte = Array(n).fill(-1);
   return netz.map((c, idx) => {
     const l = Math.max(letzte[c[0]], letzte[c[1]]) + 1;
@@ -28,9 +30,9 @@ function schichten(netz, n = N) {
 const LANE = 60, OBEN = 70, SP = 96, ERSTE = 140, RK = 20, INX = 40, KASTEN = 34;
 const laneY = w => OBEN + w * LANE;
 
-function layout(netz, n = N) {
+function layout(netz, n = N, mindestRunden = 0) {
   const items = schichten(netz, n);
-  const nl = items.reduce((m, it) => Math.max(m, it.layer + 1), 0);
+  const nl = items.reduce((m, it) => Math.max(m, it.layer + 1), mindestRunden);
   let maxY = laneY(n - 1);
   for (let l = 0; l < nl; l++) {
     const gr = items.filter(it => it.layer === l).sort((a, b) => (a.i + a.j) - (b.i + b.j) || a.i - b.i);
@@ -86,20 +88,31 @@ const REIHENFOLGEN = alleReihenfolgen();
 function fehler(netz) { return REIHENFOLGEN.filter(p => !laeuft(netz, p)); }
 
 // ---------- Zustand ----------
-let netz = laden();
+const MAXR = 9;
+let netz = [];
 let werte = [5, 3, 6, 1, 4, 2];
 let verlauf = [0];          // Positionen im Ablauf
 let vorgemerkt = null;      // erste gewählte Leitung beim Bauen
+let runden = 1;             // Anzahl Runden beim Bauen (abgeleitet)
+let aktiv = 0;              // gerade bearbeitete Runde beim Bauen
 let rueck = [];             // Rückgängig-Speicher
 let ueberfl = new Set();    // überflüssige Vergleiche (Index)
+netz = laden();
+normal();
 let lay = layout(netz);
 
+// Vergleiche ohne Runde bekommen die frühestmögliche Runde
+function mitRunden(v) {
+  const L = schichten(v.map(c => [c[0], c[1]]));
+  return v.map((c, k) => [c[0], c[1], L[k].layer]);
+}
+function normal() { runden = Math.min(MAXR, Math.max(1, aktiv + 1, ...netz.map(c => c[2] + 1))); aktiv = Math.min(aktiv, runden - 1); }
 function laden() {
   try {
     const t = JSON.parse(localStorage.getItem(SPEICHER));
-    if (Array.isArray(t) && t.every(c => Array.isArray(c) && c.length === 2 && c[0] >= 0 && c[1] < N && c[0] < c[1])) return t;
+    if (Array.isArray(t) && t.every(c => Array.isArray(c) && c.length === 3 && c[0] >= 0 && c[1] < N && c[0] < c[1] && c[2] >= 0 && c[2] < MAXR)) return t;
   } catch (e) { /* kein Speicher */ }
-  return VORLAGEN.schulhof.map(c => c.slice());
+  return mitRunden(VORLAGEN.schulhof);
 }
 function speichern() { try { localStorage.setItem(SPEICHER, JSON.stringify(netz)); } catch (e) { /* ok */ } }
 
@@ -128,21 +141,20 @@ function zeichne(host, mitZahlen, ctx = {}) {
   const L = ctx.lay || lay, n = L.n, vals = ctx.werte || werte, nc = ctx.netz || netz;
   const pf = "pfeil-" + host.id;
   const svg = el("svg", { viewBox: `0 0 ${L.breite} ${L.hoehe}`, role: "img",
-    "aria-label": `Sortiernetzwerk mit ${n} Leitungen, ${nc.length} Vergleichen und ${L.nl} Schichten` });
+    "aria-label": `Sortiernetzwerk mit ${n} Leitungen, ${nc.length} Vergleichen und ${L.nl} Runden` });
   svg.appendChild(el("defs", {}, [el("marker", { id: pf, viewBox: "0 0 12 12", refX: 11, refY: 6, markerWidth: 12, markerHeight: 12, markerUnits: "userSpaceOnUse", orient: "auto" },
     [el("path", { class: "spitze", d: "M1 1 L11 6 L1 11 Z" })])]));
   svg.appendChild(text("IN", { class: "etikett", x: INX, y: 26, "text-anchor": "middle" }));
   svg.appendChild(text("OUT", { class: "etikett", x: L.outX, y: 26, "text-anchor": "middle" }));
-  for (let l = 0; l < L.nl; l++) svg.appendChild(text("Schicht " + (l + 1), { class: "schichtname", x: ERSTE + l * SP, y: 26, "text-anchor": "middle" }));
+  for (let l = 0; l < L.nl; l++) {
+    if (ctx.runden) svg.appendChild(el("rect", { class: "band" + (l === ctx.aktiv ? " aktiv" : ""), "data-runde": l, x: ERSTE + l * SP - SP / 2 + 2, y: 38, width: SP - 4, height: L.hoehe - 50, rx: 10 }));
+    svg.appendChild(text("Runde " + (l + 1), { class: "schichtname", "data-runde": ctx.runden ? l : null, x: ERSTE + l * SP, y: 26, "text-anchor": "middle" }));
+  }
   // Kästen (beim Bauen antippbar: so wählt man die Leitungen)
-  const spaeter = [];
   for (let w = 0; w < n; w++) for (const x of [INX, L.outX]) {
-    const teile = [el("rect", { class: "kasten", x: x - KASTEN / 2, y: laneY(w) - KASTEN / 2, width: KASTEN, height: KASTEN, rx: 4 }),
+    const teile = [el("rect", { class: "kasten", "data-w": w, x: x - KASTEN / 2, y: laneY(w) - KASTEN / 2, width: KASTEN, height: KASTEN, rx: 4 }),
       text(w + 1, { class: "kastenzahl", x, y: laneY(w) + 1 })];
-    if (ctx.leitwahl) {
-      spaeter.push(el("g", { class: "lw", "data-w": w, tabindex: 0, role: "button", "aria-label": `Leitung ${w + 1} wählen` },
-        [el("rect", { class: "lwtreff", x: x - 36, y: laneY(w) - LANE / 2 + 2, width: 72, height: LANE - 4 }), ...teile]));
-    } else teile.forEach(t => svg.appendChild(t));
+    teile.forEach(t => svg.appendChild(t));
   }
   // Kanten: je Leitung vom Eingang über alle Kreise bis zum Ausgang
   for (let w = 0; w < n; w++) {
@@ -156,7 +168,6 @@ function zeichne(host, mitZahlen, ctx = {}) {
     }
     svg.appendChild(kante(ax, ay, L.outX - KASTEN / 2 - 3, laneY(w), pf, w));
   }
-  spaeter.forEach(g => svg.appendChild(g));
   // Kreise
   for (const it of L.items) {
     const g = el("g", { class: "vgl", "data-idx": it.idx });
@@ -164,7 +175,7 @@ function zeichne(host, mitZahlen, ctx = {}) {
     g.appendChild(el("circle", { class: "knoten", cx: it.x, cy: it.y, r: RK }));
     if (!mitZahlen) {
       g.setAttribute("tabindex", "0"); g.setAttribute("role", "button");
-      g.setAttribute("aria-label", `Vergleich Leitung ${it.i + 1} und ${it.j + 1} löschen`);
+      g.setAttribute("aria-label", `Vergleich Leitung ${it.i + 1} und ${it.j + 1}, Runde ${it.layer + 1}`);
     }
     svg.appendChild(g);
   }
@@ -261,7 +272,7 @@ function aktualisiereLauf() {
   } else {
     const sl = lay.ord.slice(von, p);
     const t = sl.filter(it => ablauf(lay, werte, lay.ord.indexOf(it) + 1).getauscht).length;
-    e.textContent = `Schicht ${sl[0].layer + 1}: ${sl.length} ${sl.length === 1 ? "Vergleich" : "Vergleiche"} gleichzeitig, ${t} ${t === 1 ? "Tausch" : "Tausche"}.`;
+    e.textContent = `Runde ${sl[0].layer + 1}: ${sl.length} ${sl.length === 1 ? "Vergleich" : "Vergleiche"} gleichzeitig, ${t} ${t === 1 ? "Tausch" : "Tausche"}.`;
   }
 }
 
@@ -378,13 +389,58 @@ function baueAlle64() {
 }
 
 // ---------- Bauen ----------
+// Runde für Runde: In jeder Runde darf jede Leitung nur einmal vorkommen (dann laufen alle Vergleiche zugleich).
 function zaehlerText() {
   const v = netz.length;
-  $("zaehler").textContent = `${v} ${v === 1 ? "Vergleich" : "Vergleiche"} · ${lay.nl} ${lay.nl === 1 ? "Schicht" : "Schichten"}`;
+  $("zaehler").textContent = `${v} ${v === 1 ? "Vergleich" : "Vergleiche"} · ${lay.nl} ${lay.nl === 1 ? "Runde" : "Runden"}`;
+}
+function benutzt() {
+  const s = new Set();
+  netz.forEach(c => { if (c[2] === aktiv) { s.add(c[0]); s.add(c[1]); } });
+  return s;
+}
+
+function rundenKarte() {
+  const tabs = $("rundenTabs"); tabs.replaceChildren();
+  for (let k = 0; k < runden; k++) {
+    const b = document.createElement("button");
+    b.className = "knopf leise rtab"; b.textContent = k + 1;
+    b.setAttribute("aria-label", `Runde ${k + 1}`); b.setAttribute("aria-pressed", k === aktiv);
+    b.classList.toggle("gewaehlt", k === aktiv);
+    b.onclick = () => setzeRunde(k);
+    tabs.appendChild(b);
+  }
+  const leer = !netz.some(c => c[2] === aktiv);
+  const plus = document.createElement("button");
+  plus.className = "knopf leise rtab"; plus.textContent = "+"; plus.setAttribute("aria-label", "Neue Runde");
+  plus.disabled = runden >= MAXR || (aktiv === runden - 1 && leer);
+  plus.onclick = () => setzeRunde(runden);
+  tabs.appendChild(plus);
+
+  const ch = $("chips"); ch.replaceChildren();
+  netz.forEach((c, idx) => {
+    if (c[2] !== aktiv) return;
+    const b = document.createElement("button");
+    b.className = "chip"; b.classList.toggle("ueberfluessig", ueberfl.has(idx));
+    b.textContent = `${c[0] + 1} – ${c[1] + 1} ×`;
+    b.setAttribute("aria-label", `Vergleich Leitung ${c[0] + 1} und ${c[1] + 1} löschen`);
+    b.onclick = () => neuesNetz(netz.filter((_, m) => m !== idx));
+    ch.appendChild(b);
+  });
+
+  const used = benutzt();
+  document.querySelectorAll("#leitungen .knopf").forEach((b, k) => {
+    b.disabled = used.has(k); b.classList.toggle("gewaehlt", vorgemerkt === k);
+  });
+  $("bauHinweis").textContent = vorgemerkt !== null ? `Leitung ${vorgemerkt + 1} ist gewählt. Welche ist die zweite?`
+    : used.size >= N ? "In dieser Runde ist jede Leitung dran. Tippe oben auf „+“ für die nächste Runde."
+    : "Tippe zwei Leitungen. Zwischen ihnen entsteht ein Kreis.";
 }
 
 function baueBau() {
-  zeichne(hostBau, false, { leitwahl: true });
+  normal();
+  const LB = layout(netz, N, runden);
+  zeichne(hostBau, false, { lay: LB, runden: true, aktiv });
   hostBau.querySelectorAll(".vgl").forEach(g => {
     g.classList.toggle("ueberfluessig", ueberfl.has(+g.dataset.idx));
   });
@@ -392,24 +448,26 @@ function baueBau() {
   $("rueckgaengig").disabled = rueck.length === 0;
   $("leeren").disabled = netz.length === 0;
   $("drucken").disabled = netz.length === 0;
-  document.querySelectorAll("#leitungen .knopf").forEach((b, k) => b.classList.toggle("gewaehlt", vorgemerkt === k));
-  hostBau.querySelectorAll(".lw, .kante").forEach(g => g.classList.toggle("gewaehlt", vorgemerkt !== null && +g.dataset.w === vorgemerkt));
+  hostBau.querySelectorAll(".kasten, .kante").forEach(g => g.classList.toggle("gewaehlt", vorgemerkt !== null && +g.dataset.w === vorgemerkt));
+  rundenKarte();
 }
 
-function neuesNetz(n, merken = true) {
-  if (merken) { rueck.push(netz); if (rueck.length > 50) rueck.shift(); }
-  netz = n; lay = layout(netz); ueberfl = new Set(); vorgemerkt = null;
+function neuesNetz(n, merken = true, akt = aktiv) {
+  if (merken) { rueck.push({ netz, aktiv }); if (rueck.length > 50) rueck.shift(); }
+  netz = n; aktiv = akt; lay = layout(netz); ueberfl = new Set(); vorgemerkt = null;
+  normal();
   speichern();
   $("ergebnis").replaceChildren();
   baueBau(); baueLauf();
   if (nullEins) baueAlle64();
 }
+function setzeRunde(k) { aktiv = k; vorgemerkt = null; baueBau(); }
 
 function leitungTippen(k) {
+  if (benutzt().has(k)) return;
   if (vorgemerkt === null) { vorgemerkt = k; baueBau(); return; }
   if (vorgemerkt === k) { vorgemerkt = null; baueBau(); return; }
-  const c = [Math.min(vorgemerkt, k), Math.max(vorgemerkt, k)];
-  neuesNetz(netz.concat([c]));
+  neuesNetz(netz.concat([[Math.min(vorgemerkt, k), Math.max(vorgemerkt, k), aktiv]]));
 }
 const lh = $("leitungen");
 for (let k = 0; k < N; k++) {
@@ -419,24 +477,18 @@ for (let k = 0; k < N; k++) {
   lh.appendChild(b);
 }
 
-function loescheVgl(g) {
-  const idx = +g.dataset.idx;
-  neuesNetz(netz.filter((_, m) => m !== idx));
+// Im Bild: einen Kreis oder eine Spalte antippen wählt die Runde
+function bildTipp(e) {
+  const g = e.target.closest(".vgl"); if (g) { e.preventDefault(); setzeRunde(netz[+g.dataset.idx][2]); return; }
+  const r = e.target.closest("[data-runde]"); if (r) { e.preventDefault(); setzeRunde(+r.dataset.runde); }
 }
-hostBau.addEventListener("click", e => {
-  const g = e.target.closest(".vgl"); if (g) { loescheVgl(g); return; }
-  const l = e.target.closest(".lw"); if (l) leitungTippen(+l.dataset.w);
-});
-hostBau.addEventListener("keydown", e => {
-  if (e.key !== "Enter" && e.key !== " ") return;
-  const g = e.target.closest(".vgl"); if (g) { e.preventDefault(); loescheVgl(g); return; }
-  const l = e.target.closest(".lw"); if (l) { e.preventDefault(); leitungTippen(+l.dataset.w); }
-});
+hostBau.addEventListener("click", bildTipp);
+hostBau.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") bildTipp(e); });
 
-$("rueckgaengig").onclick = () => { if (rueck.length) neuesNetz(rueck.pop(), false); };
-$("leeren").onclick = () => neuesNetz([]);
+$("rueckgaengig").onclick = () => { if (rueck.length) { const z = rueck.pop(); neuesNetz(z.netz, false, z.aktiv); } };
+$("leeren").onclick = () => neuesNetz([], true, 0);
 document.querySelectorAll("[data-vorlage]").forEach(b => {
-  b.onclick = () => neuesNetz(VORLAGEN[b.dataset.vorlage].map(c => c.slice()));
+  b.onclick = () => neuesNetz(mitRunden(VORLAGEN[b.dataset.vorlage]), true, 0);
 });
 
 function meldeErgebnis(teile) {
@@ -452,7 +504,7 @@ function druckVorbereiten() {
   const L = layout(netz, N);
   zeichne($("druckDia"), true, { lay: L, netz, werte: [] });
   $("druckDia").firstChild.removeAttribute("role");
-  $("druckInfo").textContent = `${netz.length} ${netz.length === 1 ? "Vergleich" : "Vergleiche"} in ${L.nl} ${L.nl === 1 ? "Schicht" : "Schichten"}`;
+  $("druckInfo").textContent = `${netz.length} ${netz.length === 1 ? "Vergleich" : "Vergleiche"} in ${L.nl} ${L.nl === 1 ? "Runde" : "Runden"}`;
 }
 $("drucken").onclick = () => { druckVorbereiten(); window.print(); };
 
@@ -460,7 +512,7 @@ $("pruefen").onclick = () => {
   ueberfl = new Set(); baueBau();
   const f = fehler(netz);
   if (!f.length) {
-    meldeErgebnis([absatz("gut", `Super! Dein Netzwerk hat alle ${REIHENFOLGEN.length} Reihenfolgen sortiert. Es braucht ${netz.length} Vergleiche in ${lay.nl} Schichten.`),
+    meldeErgebnis([absatz("gut", `Super! Dein Netzwerk hat alle ${REIHENFOLGEN.length} Reihenfolgen sortiert. Es braucht ${netz.length} Vergleiche in ${lay.nl} Runden.`),
       absatz("info", "Der 0-1-Trick: Es hätten schon die 64 Folgen aus 0 und 1 gereicht. Probier es im Durchlauf bei „Zahlen“ mit „nur 0 und 1“.")]);
     return;
   }
@@ -479,7 +531,7 @@ $("noetig").onclick = () => {
   netz.forEach((_, m) => { if (!fehler(netz.filter((__, q) => q !== m)).length) ueberfl.add(m); });
   baueBau();
   if (ueberfl.size) {
-    meldeErgebnis([absatz("schief", `${ueberfl.size} ${ueberfl.size === 1 ? "Vergleich ist" : "Vergleiche sind"} überflüssig (orange). Ohne ${ueberfl.size === 1 ? "ihn" : "sie einzeln"} sortiert das Netzwerk immer noch alles. Tippe darauf, um ${ueberfl.size === 1 ? "ihn" : "einen"} zu löschen.`)]);
+    meldeErgebnis([absatz("schief", `${ueberfl.size} ${ueberfl.size === 1 ? "Vergleich ist" : "Vergleiche sind"} überflüssig (orange). Ohne ${ueberfl.size === 1 ? "ihn" : "sie einzeln"} sortiert das Netzwerk immer noch alles. Tippe den Kreis an und lösche ihn in der Liste mit ×.`)]);
   } else {
     meldeErgebnis([absatz("gut", "Jeder Vergleich ist nötig. Nimmst du irgendeinen weg, bleiben bei manchen Reihenfolgen die Zahlen durcheinander.")]);
   }

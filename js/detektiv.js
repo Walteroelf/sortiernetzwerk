@@ -50,7 +50,7 @@ function dTesten() {
     const aus = ablauf(D.lay, D.werte, ende).an.map(t => t.v).join(" ");
     dMelde(`Gefunden! Das Netz hat so sortiert: ${aus}. Das ist nicht richtig. Versuch ${D.versuche}. Jetzt such den fehlenden Kreis.`, "richtig");
     const vollLay = layout(D.vollnetz, N);
-    $("detSchicht").textContent = `Der fehlende Kreis gehört in Schicht ${vollLay.items[D.idx].layer + 1}.`;
+    $("detSchicht").textContent = `Der fehlende Kreis gehört in Runde ${vollLay.items[D.idx].layer + 1}.`;
     $("detRepar").hidden = false;
   }
 }

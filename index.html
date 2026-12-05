@@ -69,7 +69,7 @@
         <fieldset class="karte">
           <legend>Schritte</legend>
           <label>Ein Schritt ist
-            <select id="schritt"><option value="einzeln">ein Vergleich</option><option value="schicht">eine Schicht (alle zugleich)</option></select>
+            <select id="schritt"><option value="einzeln">ein Vergleich</option><option value="schicht">eine Runde (alle zugleich)</option></select>
           </label>
           <label class="wahl"><input type="checkbox" id="raten"> Ich rate zuerst: tauschen oder bleiben?</label>
         </fieldset>
@@ -101,14 +101,15 @@
 
       </div>
       <div class="rechts">
-        <p class="hinweis" id="bauHinweis">Tippe im Bild auf <b class="norm">zwei Leitungen</b> (die Kästen am Rand). Dazwischen entsteht ein <b class="norm">Kreis</b>. Tippe auf einen Kreis, dann ist er wieder weg.</p>
+        <p class="hinweis" id="bauHinweis"></p>
 
-        <div class="kompakt">
-          <p class="leise-text">Oder hier: erst die eine, dann die andere Leitung</p>
+        <div class="karte rundenkarte">
+          <div class="rundenreihe"><span class="rundenname">Runde</span><div class="rundenTabs" id="rundenTabs"></div></div>
+          <div class="chips" id="chips" aria-label="Vergleiche in dieser Runde"></div>
           <div class="leitungen" id="leitungen"></div>
         </div>
 
-        <div class="reihe">
+        <div class="reihe eng">
           <button id="rueckgaengig" class="knopf leise">Rückgängig</button>
           <button id="leeren" class="knopf leise">Alles löschen</button>
           <button id="drucken" class="knopf leise" title="Kreide-Vorlage für den Schulhof drucken">
@@ -118,14 +119,14 @@
 
         <div class="kompakt">
           <p class="leise-text">Fertiges Netz laden</p>
-          <div class="reihe">
+          <div class="reihe eng">
             <button class="knopf leise" data-vorlage="schulhof">Schulhof-Netz</button>
             <button class="knopf leise" data-vorlage="optimal">Kurzes Netz</button>
             <button class="knopf leise" data-vorlage="blasen">Blasen-Netz</button>
           </div>
         </div>
 
-        <div class="reihe">
+        <div class="reihe eng">
           <button id="pruefen" class="knopf gruen">Prüfen</button>
           <button id="noetig" class="knopf leise">Ist jeder Vergleich nötig?</button>
         </div>
@@ -135,9 +136,9 @@
             <li>Baue ein Netzwerk, das alle 6 Zahlen sortiert. Drücke dann auf „Prüfen“.</li>
             <li>Wie viele Vergleiche brauchst du? Lade das „Blasen-Netz“: Es braucht 15. Geht es mit weniger?</li>
             <li>Nimm bei einem fertigen Netz einen Vergleich weg. Prüfe: Geht es noch? Tippe auf „Beispiel ansehen“ und schau, wo es schiefgeht.</li>
-            <li>Schau auf die Schichten. Das Schulhof-Netz hat 12 Vergleiche, aber nur 5 Schichten. Wie geht das?</li>
+            <li>Schau auf die Runden. Das Schulhof-Netz hat 12 Vergleiche, aber nur 5 Runden. Wie geht das?</li>
             <li>Welche Zahl landet immer ganz oben? Welche immer ganz unten?</li>
-            <li>Baue ein Netzwerk für 6 Zahlen mit möglichst wenigen Schichten.</li>
+            <li>Baue ein Netzwerk für 6 Zahlen mit möglichst wenigen Runden.</li>
           </ol>
         </details>
       </div>

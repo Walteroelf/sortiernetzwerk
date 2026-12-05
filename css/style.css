@@ -189,13 +189,23 @@ dialog select { max-width: 100%; }
 }
 .kompakt .leise-text { margin: 0 0 4px; }
 
-/* ---------- Leitungen im Bild antippen ---------- */
-.dia .lw { cursor: pointer; }
-.dia .lwtreff { fill: transparent; stroke: none; }
-.dia .lw.gewaehlt .kasten { fill: var(--gelb); stroke-width: 4; }
+/* ---------- Runden-Planer ---------- */
+.dia .band { fill: transparent; cursor: pointer; }
+.dia .band.aktiv { fill: var(--gelb); opacity: .35; }
+.dia .schichtname[data-runde] { cursor: pointer; }
+.dia .kasten.gewaehlt { fill: var(--gelb); stroke-width: 4; }
 .dia .kante.gewaehlt { stroke: var(--dunkelblau); stroke-width: 6; }
-.dia .lw:focus-visible { outline: none; }
-.dia .lw:focus-visible .kasten { stroke-width: 5; stroke: var(--blau); }
+.rundenkarte { display: flex; flex-direction: column; gap: var(--a-1); padding: var(--a-2); }
+.rundenreihe { display: flex; align-items: center; gap: var(--a-2); }
+.rundenname { font-weight: 700; }
+.rundenTabs { display: flex; gap: var(--a-1); flex-wrap: wrap; }
+.rundenTabs .rtab { min-width: 44px; padding-left: 0; padding-right: 0; }
+.rundenTabs .rtab.gewaehlt { background: var(--gelb); border-color: var(--dunkelblau); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--a-1); min-height: 40px; align-items: center; }
+.chips:empty::before { content: "Noch kein Vergleich in dieser Runde"; color: var(--leise); }
+.chip { font: inherit; font-weight: 700; font-size: var(--gr-1); padding: 4px 12px; min-height: 40px; border-radius: 20px; border: 3px solid var(--dunkelblau); background: var(--karte); color: var(--text); cursor: pointer; }
+.chip.ueberfluessig { background: var(--orange); }
+.leitungen .knopf:disabled { opacity: .35; }
 
 /* ---------- Mensch gegen Netz ---------- */
 .wettkopf { margin: 0 0 4px; font-size: 16px; font-weight: 400; color: var(--leise); }
@@ -216,3 +226,9 @@ dialog select { max-width: 100%; }
   #lauf .rechts > .hinweis { display: none; }   /* steht schon in der Erklärung links */
   .zahlen.nulleins .knopf { min-height: 52px; }
 }
+
+/* Bauen: Knopfreihen in einer Zeile */
+#bau .reihe.eng { flex-wrap: nowrap; gap: var(--a-1); }
+#bau .reihe.eng .knopf { flex: 1 1 0; min-width: 0; padding-left: 6px; padding-right: 6px; min-height: 48px; font-size: var(--gr-1); }
+#bau #pruefen { flex: 0 0 auto; }
+#bau .leitungen .knopf { min-height: 48px; }
