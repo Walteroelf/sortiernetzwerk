@@ -188,3 +188,11 @@ dialog select { max-width: 100%; }
   .stufe .zahlkarte svg[style] { width: 180px; }
 }
 .kompakt .leise-text { margin: 0 0 4px; }
+
+/* ---------- Leitungen im Bild antippen ---------- */
+.dia .lw { cursor: pointer; }
+.dia .lwtreff { fill: transparent; stroke: none; }
+.dia .lw.gewaehlt .kasten { fill: var(--gelb); stroke-width: 4; }
+.dia .kante.gewaehlt { stroke: var(--dunkelblau); stroke-width: 6; }
+.dia .lw:focus-visible { outline: none; }
+.dia .lw:focus-visible .kasten { stroke-width: 5; stroke: var(--blau); }

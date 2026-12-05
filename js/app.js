@@ -112,9 +112,9 @@ function el(name, attrs, kind) {
 }
 function text(s, attrs) { const t = el("text", attrs); t.textContent = s; return t; }
 
-function kante(ax, ay, bx, by, pfeil) {
+function kante(ax, ay, bx, by, pfeil, w) {
   const d = (bx - ax) * 0.5;
-  return el("path", { class: "kante", d: `M${ax} ${ay} C${ax + d} ${ay} ${bx - d} ${by} ${bx} ${by}`, "marker-end": `url(#${pfeil})` });
+  return el("path", { class: "kante", "data-w": w, d: `M${ax} ${ay} C${ax + d} ${ay} ${bx - d} ${by} ${bx} ${by}`, "marker-end": `url(#${pfeil})` });
 }
 
 // Würfelbild: 1 bis 6 Punkte im Kreis
@@ -134,10 +134,15 @@ function zeichne(host, mitZahlen, ctx = {}) {
   svg.appendChild(text("IN", { class: "etikett", x: INX, y: 26, "text-anchor": "middle" }));
   svg.appendChild(text("OUT", { class: "etikett", x: L.outX, y: 26, "text-anchor": "middle" }));
   for (let l = 0; l < L.nl; l++) svg.appendChild(text("Schicht " + (l + 1), { class: "schichtname", x: ERSTE + l * SP, y: 26, "text-anchor": "middle" }));
-  // Kästen
+  // Kästen (beim Bauen antippbar: so wählt man die Leitungen)
+  const spaeter = [];
   for (let w = 0; w < n; w++) for (const x of [INX, L.outX]) {
-    svg.appendChild(el("rect", { class: "kasten", x: x - KASTEN / 2, y: laneY(w) - KASTEN / 2, width: KASTEN, height: KASTEN, rx: 4 }));
-    svg.appendChild(text(w + 1, { class: "kastenzahl", x, y: laneY(w) + 1 }));
+    const teile = [el("rect", { class: "kasten", x: x - KASTEN / 2, y: laneY(w) - KASTEN / 2, width: KASTEN, height: KASTEN, rx: 4 }),
+      text(w + 1, { class: "kastenzahl", x, y: laneY(w) + 1 })];
+    if (ctx.leitwahl) {
+      spaeter.push(el("g", { class: "lw", "data-w": w, tabindex: 0, role: "button", "aria-label": `Leitung ${w + 1} wählen` },
+        [el("rect", { class: "lwtreff", x: x - 36, y: laneY(w) - LANE / 2 + 2, width: 72, height: LANE - 4 }), ...teile]));
+    } else teile.forEach(t => svg.appendChild(t));
   }
   // Kanten: je Leitung vom Eingang über alle Kreise bis zum Ausgang
   for (let w = 0; w < n; w++) {
@@ -146,11 +151,12 @@ function zeichne(host, mitZahlen, ctx = {}) {
     for (const it of folge) {
       const oben = w === it.i;
       const bx = it.x - RK * 0.8, by = it.y + (oben ? -RK * 0.6 : RK * 0.6);
-      svg.appendChild(kante(ax, ay, bx, by, pf));
+      svg.appendChild(kante(ax, ay, bx, by, pf, w));
       ax = it.x + RK * 0.8; ay = it.y + (oben ? -RK * 0.6 : RK * 0.6);
     }
-    svg.appendChild(kante(ax, ay, L.outX - KASTEN / 2 - 3, laneY(w), pf));
+    svg.appendChild(kante(ax, ay, L.outX - KASTEN / 2 - 3, laneY(w), pf, w));
   }
+  spaeter.forEach(g => svg.appendChild(g));
   // Kreise
   for (const it of L.items) {
     const g = el("g", { class: "vgl", "data-idx": it.idx });
@@ -367,7 +373,7 @@ function zaehlerText() {
 }
 
 function baueBau() {
-  zeichne(hostBau, false);
+  zeichne(hostBau, false, { leitwahl: true });
   hostBau.querySelectorAll(".vgl").forEach(g => {
     g.classList.toggle("ueberfluessig", ueberfl.has(+g.dataset.idx));
   });
@@ -376,6 +382,7 @@ function baueBau() {
   $("leeren").disabled = netz.length === 0;
   $("drucken").disabled = netz.length === 0;
   document.querySelectorAll("#leitungen .knopf").forEach((b, k) => b.classList.toggle("gewaehlt", vorgemerkt === k));
+  hostBau.querySelectorAll(".lw, .kante").forEach(g => g.classList.toggle("gewaehlt", vorgemerkt !== null && +g.dataset.w === vorgemerkt));
 }
 
 function neuesNetz(n, merken = true) {
@@ -387,16 +394,17 @@ function neuesNetz(n, merken = true) {
   if (nullEins) baueAlle64();
 }
 
+function leitungTippen(k) {
+  if (vorgemerkt === null) { vorgemerkt = k; baueBau(); return; }
+  if (vorgemerkt === k) { vorgemerkt = null; baueBau(); return; }
+  const c = [Math.min(vorgemerkt, k), Math.max(vorgemerkt, k)];
+  neuesNetz(netz.concat([c]));
+}
 const lh = $("leitungen");
 for (let k = 0; k < N; k++) {
   const b = document.createElement("button");
   b.className = "knopf leise"; b.textContent = k + 1; b.setAttribute("aria-label", `Leitung ${k + 1}`);
-  b.onclick = () => {
-    if (vorgemerkt === null) { vorgemerkt = k; baueBau(); return; }
-    if (vorgemerkt === k) { vorgemerkt = null; baueBau(); return; }
-    const c = [Math.min(vorgemerkt, k), Math.max(vorgemerkt, k)];
-    neuesNetz(netz.concat([c]));
-  };
+  b.onclick = () => leitungTippen(k);
   lh.appendChild(b);
 }
 
@@ -404,10 +412,14 @@ function loescheVgl(g) {
   const idx = +g.dataset.idx;
   neuesNetz(netz.filter((_, m) => m !== idx));
 }
-hostBau.addEventListener("click", e => { const g = e.target.closest(".vgl"); if (g) loescheVgl(g); });
+hostBau.addEventListener("click", e => {
+  const g = e.target.closest(".vgl"); if (g) { loescheVgl(g); return; }
+  const l = e.target.closest(".lw"); if (l) leitungTippen(+l.dataset.w);
+});
 hostBau.addEventListener("keydown", e => {
   if (e.key !== "Enter" && e.key !== " ") return;
-  const g = e.target.closest(".vgl"); if (g) { e.preventDefault(); loescheVgl(g); }
+  const g = e.target.closest(".vgl"); if (g) { e.preventDefault(); loescheVgl(g); return; }
+  const l = e.target.closest(".lw"); if (l) { e.preventDefault(); leitungTippen(+l.dataset.w); }
 });
 
 $("rueckgaengig").onclick = () => { if (rueck.length) neuesNetz(rueck.pop(), false); };
