@@ -34,6 +34,9 @@
 
         <fieldset class="karte">
           <legend>Sechs Zahlen</legend>
+          <label>Zahlen
+            <select id="zahlenArt"><option value="zahlen">1 bis 6</option><option value="nullEins">nur 0 und 1</option></select>
+          </label>
           <div class="zahlen" id="zahlen"></div>
           <div class="reihe">
             <button id="mischen" class="knopf leise">
@@ -68,6 +71,12 @@
           <button id="vonVorn" class="knopf leise">Von vorn</button>
           <button id="durch" class="knopf leise">Ganz durch</button>
         </div>
+
+        <details class="karte" id="alle64" hidden>
+          <summary>Alle 64 Folgen testen</summary>
+          <p id="summe64" class="hinweis"></p>
+          <div id="gitter64" class="gitter"></div>
+        </details>
       </div>
     </div>
   </section>

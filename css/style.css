@@ -134,3 +134,16 @@ dialog select { max-width: 100%; }
 .zahlkarte rect { fill: var(--gelb); stroke: var(--dunkelblau); stroke-width: 3; }
 .dia .tok circle.treff { fill: transparent !important; stroke: none !important; }
 .dia.waehlbar .tok.dim { cursor: default; }
+
+/* ---------- Nur Nullen und Einsen ---------- */
+.zahlen.nulleins .knopf { padding: 0; font-size: var(--gr-3); min-height: 64px; }
+.dia .tok.null circle:first-child { fill: var(--karte); }
+.dia .tok.eins circle:first-child { fill: var(--hellblau); }
+.dia .tok.null.sortiert circle:first-child { fill: var(--hellgruen); }
+.dia .tok.eins.sortiert circle:first-child { fill: var(--gruen); }
+#alle64 summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; }
+.gitter { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: var(--a-1); }
+.feld64 { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 56px; border: 2px solid var(--rand); border-radius: var(--rundung); background: var(--hellgruen); color: var(--dunkelblau); padding: 4px; }
+.feld64.fehl { background: var(--orange); }
+.feld64 span { font-size: var(--gr-1); letter-spacing: .08em; }
+.feld64 small { font-size: 14px; }

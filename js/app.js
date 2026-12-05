@@ -210,6 +210,8 @@ function aktualisiereLauf() {
     g.style.transform = `translate(${px}px, ${py}px)`;
     g.classList.toggle("sortiert", ende && ok);
     g.classList.toggle("falsch", ende && !ok);
+    g.classList.toggle("null", nullEins && t.v === 0);
+    g.classList.toggle("eins", nullEins && t.v === 1);
     g.classList.toggle("fokus", !!dran);
     g.classList.toggle("dim", !!fokus && !dran);
   });
@@ -289,28 +291,74 @@ $("tauschen").onclick = () => raten_(true);
 $("bleiben").onclick = () => raten_(false);
 $("schritt").onchange = $("raten").onchange = () => { verlauf = [0]; meldung = null; aktualisiereLauf(); };
 
-// Zahlenfelder
+// Zahlenfelder: Zahlen 1 bis 6 (frei eingebbar) oder nur 0 und 1 (Schalter)
 const zahlenHost = $("zahlen");
-werte.forEach((v, k) => {
-  const i = document.createElement("input");
-  i.type = "number"; i.min = 1; i.max = 99; i.value = v; i.setAttribute("aria-label", `Zahl ${k + 1}`);
-  i.oninput = () => {
-    const n = parseInt(i.value, 10);
-    if (Number.isFinite(n) && n >= 1 && n <= 99) { werte[k] = n; baueLauf(); }
-  };
-  zahlenHost.appendChild(i);
-});
+let nullEins = false;
+function baueFelder() {
+  zahlenHost.replaceChildren();
+  zahlenHost.classList.toggle("nulleins", nullEins);
+  werte.forEach((v, k) => {
+    if (nullEins) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "knopf leise"; b.textContent = v;
+      b.setAttribute("aria-label", `Leitung ${k + 1}: ${v}, antippen zum Wechseln`);
+      b.onclick = () => { werte[k] = 1 - werte[k]; baueFelder(); baueLauf(); };
+      zahlenHost.appendChild(b);
+    } else {
+      const i = document.createElement("input");
+      i.type = "number"; i.min = 1; i.max = 99; i.value = v; i.setAttribute("aria-label", `Zahl ${k + 1}`);
+      i.oninput = () => {
+        const n = parseInt(i.value, 10);
+        if (Number.isFinite(n) && n >= 1 && n <= 99) { werte[k] = n; baueLauf(); }
+      };
+      zahlenHost.appendChild(i);
+    }
+  });
+  $("alle64").hidden = !nullEins;
+  if (nullEins) baueAlle64();
+}
 function setzeWerte(w) {
   werte = w.slice();
-  zahlenHost.querySelectorAll("input").forEach((i, k) => { i.value = werte[k]; });
+  nullEins = werte.every(v => v === 0 || v === 1);
+  $("zahlenArt").value = nullEins ? "nullEins" : "zahlen";
+  baueFelder();
   baueLauf();
 }
+$("zahlenArt").onchange = () => {
+  setzeWerte($("zahlenArt").value === "nullEins" ? [1, 0, 1, 1, 0, 0] : [5, 3, 6, 1, 4, 2]);
+};
 $("mischen").onclick = () => {
+  if (nullEins) {
+    let w; do { w = Array.from({ length: N }, () => Math.round(Math.random())); } while (sortiert(w));
+    setzeWerte(w); return;
+  }
   const w = [1, 2, 3, 4, 5, 6];
   do { for (let k = N - 1; k > 0; k--) { const m = Math.floor(Math.random() * (k + 1)); [w[k], w[m]] = [w[m], w[k]]; } } while (sortiert(w));
   setzeWerte(w);
 };
-$("umgekehrt").onclick = () => setzeWerte([6, 5, 4, 3, 2, 1]);
+$("umgekehrt").onclick = () => setzeWerte(nullEins ? [1, 1, 1, 0, 0, 0] : [6, 5, 4, 3, 2, 1]);
+
+// Alle 64 Folgen aus 0 und 1 testen (0-1-Trick)
+function alle01() { return Array.from({ length: 1 << N }, (_, n) => Array.from({ length: N }, (__, b) => (n >> (N - 1 - b)) & 1)); }
+const FOLGEN01 = alle01();
+function baueAlle64() {
+  const gitter = $("gitter64"); gitter.replaceChildren();
+  let schlecht = 0;
+  for (const f of FOLGEN01) {
+    const ok = laeuft(netz, f); if (!ok) schlecht++;
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "feld64 " + (ok ? "ok" : "fehl");
+    b.innerHTML = "<span></span><small></small>";
+    b.firstChild.textContent = f.join("");
+    b.lastChild.textContent = ok ? "klappt" : "Fehler";
+    b.setAttribute("aria-label", `${f.join(" ")}: ${ok ? "klappt" : "Fehler"}. Antippen zum Ansehen.`);
+    b.onclick = () => { setzeWerte(f); $("durch").click(); window.scrollTo({ top: 0 }); };
+    gitter.appendChild(b);
+  }
+  $("summe64").textContent = schlecht === 0
+    ? `Alle 64 klappen. Dann klappen auch alle ${REIHENFOLGEN.length} Reihenfolgen mit den Zahlen 1 bis 6.`
+    : `${64 - schlecht} von 64 klappen. ${schlecht} ${schlecht === 1 ? "Folge geht" : "Folgen gehen"} schief (orange).`;
+}
 
 // ---------- Bauen ----------
 function zaehlerText() {
@@ -336,6 +384,7 @@ function neuesNetz(n, merken = true) {
   speichern();
   $("ergebnis").replaceChildren();
   baueBau(); baueLauf();
+  if (nullEins) baueAlle64();
 }
 
 const lh = $("leitungen");
@@ -388,14 +437,16 @@ $("pruefen").onclick = () => {
   ueberfl = new Set(); baueBau();
   const f = fehler(netz);
   if (!f.length) {
-    meldeErgebnis([absatz("gut", `Super! Dein Netzwerk hat alle ${REIHENFOLGEN.length} Reihenfolgen sortiert. Es braucht ${netz.length} Vergleiche in ${lay.nl} Schichten.`)]);
+    meldeErgebnis([absatz("gut", `Super! Dein Netzwerk hat alle ${REIHENFOLGEN.length} Reihenfolgen sortiert. Es braucht ${netz.length} Vergleiche in ${lay.nl} Schichten.`),
+      absatz("info", "Der 0-1-Trick: Es hätten schon die 64 Folgen aus 0 und 1 gereicht. Probier es im Durchlauf bei „Zahlen“ mit „nur 0 und 1“.")]);
     return;
   }
   const bsp = f[0];
   const k = document.createElement("button");
   k.className = "knopf leise"; k.textContent = "Beispiel ansehen";
   k.onclick = () => { setzeTab("lauf"); setzeWerte(bsp); $("durch").click(); };
-  meldeErgebnis([absatz("schief", `Noch nicht. Bei ${f.length} von ${REIHENFOLGEN.length} Reihenfolgen bleiben die Zahlen durcheinander. Zum Beispiel bei ${bsp.join(" ")}.`, k)]);
+  meldeErgebnis([absatz("schief", `Noch nicht. Bei ${f.length} von ${REIHENFOLGEN.length} Reihenfolgen bleiben die Zahlen durcheinander. Zum Beispiel bei ${bsp.join(" ")}.`, k),
+    absatz("info", `Nur mit 0 und 1: ${FOLGEN01.filter(f => !laeuft(netz, f)).length} von 64 Folgen gehen schief.`)]);
 };
 
 $("noetig").onclick = () => {
@@ -430,5 +481,6 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
 }
 
 setzeTab("lauf");
+baueFelder();
 baueBau();
 baueLauf();
