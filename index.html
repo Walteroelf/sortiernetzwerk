@@ -74,6 +74,13 @@
           <label class="wahl"><input type="checkbox" id="raten"> Ich rate zuerst: tauschen oder bleiben?</label>
         </fieldset>
 
+        <section class="karte wettlauf" aria-labelledby="wettKopf">
+          <h2 id="wettKopf" class="wettkopf">Mensch gegen Netz</h2>
+          <div class="wzeile"><span class="wname">Ein Kind allein</span><span class="balken"><i id="balkenKind"></i></span><span class="wzahl" id="zahlKind"></span></div>
+          <div class="wzeile"><span class="wname">Netz mit 6 Kindern</span><span class="balken"><i id="balkenNetz"></i></span><span class="wzahl" id="zahlNetz"></span></div>
+          <p id="wettText" class="leise-text" role="status" aria-live="polite"></p>
+        </section>
+
         <details class="karte" id="alle64" hidden>
           <summary>Alle 64 Folgen testen</summary>
           <p id="summe64" class="hinweis"></p>

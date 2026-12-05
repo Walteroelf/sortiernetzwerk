@@ -196,3 +196,23 @@ dialog select { max-width: 100%; }
 .dia .kante.gewaehlt { stroke: var(--dunkelblau); stroke-width: 6; }
 .dia .lw:focus-visible { outline: none; }
 .dia .lw:focus-visible .kasten { stroke-width: 5; stroke: var(--blau); }
+
+/* ---------- Mensch gegen Netz ---------- */
+.wettkopf { margin: 0 0 4px; font-size: 16px; font-weight: 400; color: var(--leise); }
+.wzeile { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) 5.5em; align-items: center; gap: var(--a-1); margin-bottom: 4px; }
+.wname { font-size: 16px; }
+.wzahl { font-size: 16px; text-align: right; }
+.balken { display: block; height: 22px; background: var(--flaeche-2); border: 2px solid var(--rand); border-radius: 11px; overflow: hidden; }
+.balken i { display: block; height: 100%; width: 0; background: var(--hellblau); transition: width .5s ease; }
+.wzeile:nth-of-type(2) .balken i { background: var(--gruen); }
+.wettlauf .leise-text { margin: 4px 0 0; font-size: 16px; color: var(--text); }
+@media screen and (min-width: 860px) and (orientation: landscape) {
+  .rechts { gap: 6px; }
+  .rechts .karte { padding: 6px var(--a-2) 8px; }
+  .zahlen { margin-bottom: 6px; }
+  .wzeile { margin-bottom: 2px; }
+}
+@media screen and (min-width: 860px) and (orientation: landscape) {
+  #lauf .rechts > .hinweis { display: none; }   /* steht schon in der Erklärung links */
+  .zahlen.nulleins .knopf { min-height: 52px; }
+}

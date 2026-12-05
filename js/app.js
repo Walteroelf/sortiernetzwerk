@@ -230,6 +230,17 @@ function aktualisiereLauf() {
     g.classList.toggle("zukunft", pl >= p && idx !== naechste);
   });
 
+  // Zählerzeile: Ein Kind macht jeden Vergleich einzeln, das Netz alle Vergleiche einer Schicht zugleich
+  {
+    const gesamt = lay.ord.length, runde = p === 0 ? 0 : lay.ord[p - 1].layer + 1;
+    $("balkenKind").style.width = gesamt ? (100 * p / gesamt) + "%" : "0%";
+    $("balkenNetz").style.width = lay.nl ? (100 * runde / lay.nl) + "%" : "0%";
+    $("zahlKind").textContent = gesamt ? `${p} von ${gesamt}` : "–";
+    $("zahlNetz").textContent = lay.nl ? `${runde} von ${lay.nl}` : "–";
+    $("wettText").textContent = ende && gesamt
+      ? `${gesamt} gegen ${lay.nl} Runden: Das Netz ist ${(gesamt / lay.nl).toLocaleString("de-DE", { maximumFractionDigits: 1 })}-mal so schnell.`
+      : "Eine Runde: alle Kinder zugleich.";
+  }
   $("zurueck").disabled = verlauf.length <= 1;
   $("weiter").disabled = ende; $("durch").disabled = ende;
   $("gehKnoepfe").hidden = raten();
@@ -244,7 +255,7 @@ function aktualisiereLauf() {
     else if (ok) { e.textContent = "Fertig! Die Zahlen sind sortiert. Die kleinste ist oben."; e.classList.add("richtig"); }
     else { e.textContent = "Fertig, aber die Zahlen sind nicht sortiert. Dieses Netzwerk hat hier einen Fehler."; e.classList.add("nochmal"); }
   } else if (p === 0) {
-    e.textContent = raten() ? fragetext(an) : "Drücke „Weiter“. Dann vergleichen die ersten Zahlen in den Kreisen.";
+    e.textContent = raten() ? fragetext(an) : "Drücke „Weiter“. In jedem Kreis geht die kleinere Zahl nach oben.";
   } else if (einzeln()) {
     e.textContent = erklaere(p - 1);
   } else {
