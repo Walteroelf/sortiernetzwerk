@@ -165,7 +165,7 @@ function zeichne(host, mitZahlen, ctx = {}) {
   if (mitZahlen) {
     const r = ctx.tr || 17;
     vals.forEach((v, k) => {
-      const inhalt = ctx.anzeige === "punkte" ? punkte(v, r) : [text(v, {})];
+      const inhalt = ctx.anzeige === "punkte" ? punkte(v, r) : [text(ctx.anzeige === "buchstaben" || ctx.anzeige === "woerter" ? String.fromCharCode(64 + v) : v, {})];
       svg.appendChild(el("g", { class: "tok", "data-t": k }, [el("circle", { r }), ...inhalt]));
     });
   }

@@ -37,13 +37,57 @@ function melde(feld, t, art) {
 }
 
 // ---------- Hilfen ----------
+// Buchstaben und Wörter: Der Wert ist die Stelle im Alphabet (A = 1 ... Z = 26). Wörter haben verschiedene Anfangsbuchstaben.
+const BUCHSTABEN = [1, 2, 4, 5, 6, 7, 8, 11, 12, 13, 14, 15, 18, 19, 20];   // A B D E F G H K L M N O R S T
+const WOERTER = { 1: "Apfel", 2: "Ball", 4: "Dach", 5: "Eis", 6: "Fisch", 7: "Gabel", 8: "Haus", 9: "Igel", 10: "Jacke", 11: "Katze",
+  12: "Lampe", 13: "Maus", 14: "Nase", 15: "Ofen", 16: "Puppe", 18: "Rad", 19: "Sonne", 20: "Tisch", 21: "Uhr", 22: "Vogel", 23: "Wolke", 26: "Zug" };
+const buchstabe = v => String.fromCharCode(64 + v);
+const abc = () => einst.anzeige === "buchstaben" || einst.anzeige === "woerter";
 function ziehe(k) {
-  const max = einst.anzeige === "punkte" ? 6 : 10;
-  const pool = Array.from({ length: max }, (_, i) => i + 1);
+  let pool;
+  if (einst.anzeige === "buchstaben") pool = BUCHSTABEN.slice();
+  else if (einst.anzeige === "woerter") pool = Object.keys(WOERTER).map(Number);
+  else pool = Array.from({ length: einst.anzeige === "punkte" ? 6 : 10 }, (_, i) => i + 1);
   for (let m = pool.length - 1; m > 0; m--) { const q = Math.floor(Math.random() * (m + 1)); [pool[m], pool[q]] = [pool[q], pool[m]]; }
   return pool.slice(0, k);
 }
-const wort = v => einst.anzeige === "punkte" ? `${v} ${v === 1 ? "Punkt" : "Punkte"}` : `${v}`;
+function wort(v) {
+  if (einst.anzeige === "punkte") return `${v} ${v === 1 ? "Punkt" : "Punkte"}`;
+  if (einst.anzeige === "buchstaben") return buchstabe(v);
+  if (einst.anzeige === "woerter") return WOERTER[v];
+  return `${v}`;
+}
+function frageText() {
+  return { zahlen: "Welche Zahl ist kleiner? Tippe darauf.", punkte: "Welche hat weniger Punkte? Tippe darauf.",
+    buchstaben: "Welcher Buchstabe kommt zuerst im Alphabet? Tippe darauf.", woerter: "Welches Wort kommt zuerst im Alphabet? Tippe darauf." }[einst.anzeige];
+}
+function ergebnisText(getauscht) {
+  const dieKleinere = { zahlen: "Die kleinere", punkte: "Die kleinere", buchstaben: "Der Buchstabe weiter vorne", woerter: "Das Wort weiter vorne" }[einst.anzeige];
+  return getauscht ? `${dieKleinere} geht nach oben.` : `${dieKleinere} ist schon oben.`;
+}
+function nochmalText() {
+  return { zahlen: "Schau noch mal. Die andere ist kleiner.", punkte: "Schau noch mal. Die andere hat weniger.",
+    buchstaben: "Schau noch mal. Der andere kommt weiter vorne.", woerter: "Schau noch mal. Das andere kommt weiter vorne." }[einst.anzeige];
+}
+// Große Zahl-, Buchstaben- oder Wortkarte
+function grosseZahl(v) {
+  if (einst.anzeige === "woerter") {
+    const t = text(WOERTER[v], {}); t.style.fontSize = "32px";
+    const svg = el("svg", { viewBox: "-100 -40 200 80", "aria-hidden": "true" }, [el("rect", { x: -96, y: -34, width: 192, height: 68, rx: 34 }), t]);
+    svg.style.width = "200px"; return svg;
+  }
+  const kinder = einst.anzeige === "punkte" ? punkte(v, 34) : [text(einst.anzeige === "buchstaben" ? buchstabe(v) : v, {})];
+  return el("svg", { viewBox: "-40 -40 80 80", "aria-hidden": "true" }, [el("circle", { r: 36 }), ...kinder]);
+}
+// Karten füllen: Die erste liegt oben, die zweite unten
+function fuelleKarten(host, vals) {
+  vals.forEach((v, n) => {
+    const b = host.children[n];
+    b.replaceChildren(grosseZahl(v));
+    b.dataset.wert = v;
+    b.setAttribute("aria-label", `${n === 0 ? "Obere" : "Untere"} Karte: ${wort(v)}`);
+  });
+}
 function setzeToken(host, lay, werte, pos, nurEnde) {
   const { toks } = ablauf(lay, werte, pos);
   const svg = host.firstChild, ende = pos >= lay.ord.length;
@@ -77,23 +121,25 @@ function s1Neu() {
   S1.werte = ziehe(2); S1.fertig = false;
   zeichne(hostS1, true, { lay: S1.lay, netz: S1.netz, werte: S1.werte, anzeige: einst.anzeige, tr: 22 });
   setzeToken(hostS1, S1.lay, S1.werte, 0, true);
-  waehlbar(hostS1, true, k => einst.anzeige === "punkte" ? `${wort(S1.werte[k])}` : `Zahl ${S1.werte[k]}`);
-  melde($("frageS1"), einst.anzeige === "punkte" ? "Welche hat weniger Punkte? Tippe darauf." : "Welche Zahl ist kleiner? Tippe darauf.", "");
+  fuelleKarten($("kartenS1"), S1.werte);
+  $("kartenS1").hidden = false;
+  melde($("frageS1"), frageText(), "");
   const b = $("hauptS1"); b.textContent = "Zeig es mir"; b.className = "knopf gelb gross";
 }
 function s1Zeige(selbst) {
   S1.fertig = true;
-  waehlbar(hostS1, false, null);
+  $("kartenS1").hidden = true;
   setzeToken(hostS1, S1.lay, S1.werte, 1, true);
   hostS1.querySelector(".vgl").classList.add("aktiv");
-  const getauscht = S1.werte[0] > S1.werte[1];
-  melde($("frageS1"), (selbst ? "Richtig! " : "") + (getauscht ? "Die kleinere geht nach oben." : "Die kleinere ist schon oben."), selbst ? "richtig" : "");
+  melde($("frageS1"), (selbst ? "Richtig! " : "") + ergebnisText(S1.werte[0] > S1.werte[1]), selbst ? "richtig" : "");
   const b = $("hauptS1"); b.textContent = "Weiter"; b.className = "knopf gruen gross";
 }
-auswahlEreignis(hostS1, (k, g) => {
-  if (S1.fertig) return;
-  if (S1.werte[k] === Math.min(...S1.werte)) s1Zeige(true);
-  else { wackeln(g); melde($("frageS1"), "Schau noch mal. Die andere ist kleiner.", "nochmal"); }
+Array.from($("kartenS1").children).forEach(b => {
+  b.onclick = () => {
+    if (S1.fertig) return;
+    if (+b.dataset.wert === Math.min(...S1.werte)) s1Zeige(true);
+    else { wackeln(b); melde($("frageS1"), nochmalText(), "nochmal"); }
+  };
 });
 $("hauptS1").onclick = () => { if (S1.fertig) s1Neu(); else s1Zeige(false); };
 
@@ -103,15 +149,11 @@ const NETZ4 = [[0, 1], [2, 3], [0, 2], [1, 3], [1, 2]];
 const S2 = { netz: NETZ4, lay: layout(NETZ4, 4), werte: [], phase: "frage", pos: 0 };
 const hostS2 = $("diaS2");
 
-function grosseZahl(v) {
-  const kinder = einst.anzeige === "punkte" ? punkte(v, 34) : [text(v, {})];
-  return el("svg", { viewBox: "-40 -40 80 80", "aria-hidden": "true" }, [el("circle", { r: 36 }), ...kinder]);
-}
 function s2Neu() {
   do { S2.werte = ziehe(4); } while (sortiert(S2.werte));
   S2.phase = "frage"; S2.pos = 0;
   zeichne(hostS2, true, { lay: S2.lay, netz: S2.netz, werte: S2.werte, anzeige: einst.anzeige, tr: 18 });
-  s2Zeige(einst.anzeige === "punkte" ? "Welche hat weniger Punkte? Tippe darauf." : "Welche Zahl ist kleiner? Tippe darauf.", "");
+  s2Zeige(frageText(), "");
 }
 // Bild, Karten und Knopf passend zur Phase
 function s2Zeige(t, art) {
@@ -138,14 +180,7 @@ function s2Zeige(t, art) {
   // Große Karten: oben liegt die Zahl auf der oberen Leitung, unten die auf der unteren
   const karten = $("kartenS2");
   karten.hidden = !fokus;
-  if (fokus) {
-    [fokus.i, fokus.j].forEach((w, n) => {
-      const b = karten.children[n];
-      b.replaceChildren(grosseZahl(an[w].v));
-      b.dataset.wert = an[w].v;
-      b.setAttribute("aria-label", `${n === 0 ? "Obere" : "Untere"} Zahl: ${wort(an[w].v)}`);
-    });
-  }
+  if (fokus) fuelleKarten(karten, [an[fokus.i].v, an[fokus.j].v]);
   const b = $("hauptS2");
   if (S2.phase === "frage") { b.textContent = "Zeig es mir"; b.className = "knopf gelb gross"; }
   else if (S2.phase === "antwort") { b.textContent = "Weiter"; b.className = "knopf gruen gross"; }
@@ -157,16 +192,16 @@ function s2Rechne(selbst) {
   const it = S2.lay.ord[S2.pos], vor = ablauf(S2.lay, S2.werte, S2.pos).an;
   const getauscht = vor[it.i].v > vor[it.j].v;
   S2.pos++;
-  let t = (selbst ? "Richtig! " : "") + (getauscht ? "Die kleinere geht nach oben." : "Die kleinere ist schon oben.");
+  let t = (selbst ? "Richtig! " : "") + ergebnisText(getauscht);
   if (S2.pos >= S2.lay.ord.length) {
     S2.phase = "fertig";
-    t += ` Fertig! Ganz oben liegt ${wort(Math.min(...S2.werte))}.`;
+    t += ` Fertig! Ganz oben liegt: ${wort(Math.min(...S2.werte))}.`;
   } else S2.phase = "antwort";
   s2Zeige(t, selbst ? "richtig" : "");
 }
 function s2Weiter() {
   S2.phase = "frage";
-  s2Zeige(einst.anzeige === "punkte" ? "Welche hat weniger Punkte? Tippe darauf." : "Welche Zahl ist kleiner? Tippe darauf.", "");
+  s2Zeige(frageText(), "");
 }
 Array.from($("kartenS2").children).forEach(b => {
   b.onclick = () => {
@@ -174,7 +209,7 @@ Array.from($("kartenS2").children).forEach(b => {
     const it = S2.lay.ord[S2.pos], an = ablauf(S2.lay, S2.werte, S2.pos).an;
     const lo = Math.min(an[it.i].v, an[it.j].v);
     if (+b.dataset.wert === lo) s2Rechne(true);
-    else { wackeln(b); melde($("frageS2"), "Schau noch mal. Die andere ist kleiner.", "nochmal"); }
+    else { wackeln(b); melde($("frageS2"), nochmalText(), "nochmal"); }
   };
 });
 $("hauptS2").onclick = () => {
