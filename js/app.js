@@ -319,6 +319,7 @@ function baueBau() {
   zaehlerText();
   $("rueckgaengig").disabled = rueck.length === 0;
   $("leeren").disabled = netz.length === 0;
+  $("drucken").disabled = netz.length === 0;
   document.querySelectorAll("#leitungen .knopf").forEach((b, k) => b.classList.toggle("gewaehlt", vorgemerkt === k));
 }
 
@@ -367,6 +368,14 @@ function absatz(art, s, knopf) {
   if (knopf) { p.appendChild(document.createElement("br")); p.appendChild(knopf); }
   return p;
 }
+
+function druckVorbereiten() {
+  const L = layout(netz, N);
+  zeichne($("druckDia"), true, { lay: L, netz, werte: [] });
+  $("druckDia").firstChild.removeAttribute("role");
+  $("druckInfo").textContent = `${netz.length} ${netz.length === 1 ? "Vergleich" : "Vergleiche"} in ${L.nl} ${L.nl === 1 ? "Schicht" : "Schichten"}`;
+}
+$("drucken").onclick = () => { druckVorbereiten(); window.print(); };
 
 $("pruefen").onclick = () => {
   ueberfl = new Set(); baueBau();

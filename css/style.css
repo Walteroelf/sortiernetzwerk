@@ -99,3 +99,24 @@ dialog select { max-width: 100%; }
 .stufenwahl { display: flex; flex-direction: column; gap: var(--a-1); }
 .stufenwahl .knopf[aria-pressed="true"] { background: var(--app-akzent); border-color: var(--dunkelblau); }
 .leise-text { color: var(--leise); font-size: 16px; margin: var(--a-1) 0 0; }
+
+/* ---------- Druck: Kreide-Vorlage, schwarz auf weiß ---------- */
+#druck { display: none; }
+#druck svg { width: 100%; height: auto; display: block; }
+#druck svg text { font-family: var(--schrift); fill: #000; }
+#druck .kante { stroke: #000; stroke-width: 3; }
+#druck .spitze { fill: #000; }
+#druck .kasten { fill: #fff; stroke: #000; stroke-width: 3; }
+#druck .kastenzahl { fill: #000; font-size: 16px; }
+#druck .knoten { fill: #fff; stroke: #000; stroke-width: 4; }
+#druck .etikett, #druck .schichtname { fill: #000; }
+#druck .halo { fill: transparent; }
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  body > *:not(#druck) { display: none !important; }
+  body { background: #fff; padding: 0; }
+  #druck { display: block; color: #000; background: #fff; }
+  #druck h1 { font-size: 24px; margin: 0 0 4px; }
+  #druck p { margin: 0 0 8px; font-size: 16px; }
+  #druck svg { max-height: 150mm; }
+}

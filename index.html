@@ -101,6 +101,11 @@
         </fieldset>
 
         <div class="reihe">
+          <button id="drucken" class="knopf leise">
+            <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z"/></svg>
+            Drucken (Kreide-Vorlage)</button>
+        </div>
+        <div class="reihe">
           <button id="pruefen" class="knopf gruen">Prüfen</button>
           <button id="noetig" class="knopf leise">Ist jeder Vergleich nötig?</button>
         </div>
@@ -178,6 +183,15 @@
 </main>
 
 <footer class="fuss">© 2026 Walteroelf · Work in Progress · <a href="LICENSE.md">CC BY-NC-SA 4.0</a><span id="offline"></span></footer>
+
+<!-- Druckansicht: nur beim Drucken sichtbar -->
+<section id="druck" aria-hidden="true">
+  <h1>Mein Sortiernetzwerk</h1>
+  <p id="druckInfo"></p>
+  <div id="druckDia"></div>
+  <p class="druck-regel">In jedem Kreis vergleichen zwei Kinder ihre Zahlen. Die kleinere Zahl geht nach oben, die größere nach unten.</p>
+  <p class="druck-regel">Name: ______________________________</p>
+</section>
 
 <button id="zahnrad" class="zahnrad" aria-label="Einstellungen öffnen (2 Sekunden halten)">
   <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
