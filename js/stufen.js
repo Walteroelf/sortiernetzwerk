@@ -174,7 +174,7 @@ function zeigeStufe() {
   $("s1").hidden = st !== 1; $("s2").hidden = st !== 2;
   document.querySelector(".reiter").hidden = st !== 3;
   $("stufenname").textContent = NAMEN[st];
-  if (st === 3) setzeTab("lauf"); else { $("lauf").hidden = true; $("bau").hidden = true; }
+  if (st === 3) setzeTab("lauf"); else { $("lauf").hidden = true; $("bau").hidden = true; $("det").hidden = true; }
   if (st === 1) s1Neu();
   if (st === 2) s2Neu();
   document.querySelectorAll("#stufenWahl .knopf").forEach(b => b.setAttribute("aria-pressed", +b.dataset.stufe === st));

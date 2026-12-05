@@ -397,13 +397,13 @@ $("noetig").onclick = () => {
 
 // ---------- Reiter ----------
 function setzeTab(t) {
-  const lauf = t === "lauf";
-  $("lauf").hidden = !lauf; $("bau").hidden = lauf;
-  $("tabLauf").setAttribute("aria-selected", lauf);
-  $("tabBau").setAttribute("aria-selected", !lauf);
-  $("tabLauf").classList.toggle("leise", !lauf);
-  $("tabBau").classList.toggle("leise", lauf);
+  for (const [name, tab] of [["lauf", "tabLauf"], ["bau", "tabBau"], ["det", "tabDet"]]) {
+    $(name).hidden = name !== t;
+    $(tab).setAttribute("aria-selected", name === t);
+    $(tab).classList.toggle("leise", name !== t);
+  }
 }
+$("tabDet").onclick = () => setzeTab("det");
 $("tabLauf").onclick = () => setzeTab("lauf");
 $("tabBau").onclick = () => setzeTab("bau");
 

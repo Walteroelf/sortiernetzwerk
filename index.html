@@ -20,6 +20,7 @@
   <nav class="reiter" role="tablist" aria-label="Bereiche">
     <button class="knopf" role="tab" id="tabLauf" aria-selected="true" aria-controls="lauf">Durchlauf</button>
     <button class="knopf leise" role="tab" id="tabBau" aria-selected="false" aria-controls="bau">Selbst bauen</button>
+    <button class="knopf leise" role="tab" id="tabDet" aria-selected="false" aria-controls="det">Fehler-Detektiv</button>
   </nav>
 </header>
 
@@ -120,6 +121,39 @@
     </div>
   </section>
 
+
+  <!-- ================= Fehler-Detektiv ================= -->
+  <section id="det" role="tabpanel" aria-labelledby="tabDet" hidden>
+    <div class="zweispaltig">
+      <div class="karte dia" id="diaDet"></div>
+      <div class="steuerung">
+        <p class="hinweis">In diesem Netz <b class="norm">fehlt ein Kreis</b>. Darum sortiert es nicht immer. Finde Zahlen, bei denen es schiefgeht.</p>
+
+        <fieldset class="karte">
+          <legend>Sechs Zahlen</legend>
+          <div class="zahlen" id="detZahlen"></div>
+          <div class="reihe">
+            <button id="detMischen" class="knopf leise">Mischen</button>
+            <button id="detTesten" class="knopf gruen">Testen</button>
+          </div>
+        </fieldset>
+
+        <p id="detErkl" class="erklaerung" role="status" aria-live="polite"></p>
+
+        <fieldset class="karte" id="detRepar" hidden>
+          <legend>Welcher Kreis fehlt?</legend>
+          <p id="detSchicht" class="hinweis"></p>
+          <div class="leitungen" id="detLeit"></div>
+        </fieldset>
+
+        <div class="reihe">
+          <button id="detBeispiel" class="knopf leise">Zeig mir ein Beispiel</button>
+          <button id="detNeu" class="knopf leise">Neues Netz</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ================= Stufe 1: Ein Kreis ================= -->
   <section id="s1" class="stufe" hidden>
     <div class="karte dia einfach gross" id="diaS1"></div>
@@ -172,5 +206,6 @@
 
 <script src="js/app.js"></script>
 <script src="js/stufen.js"></script>
+<script src="js/detektiv.js"></script>
 </body>
 </html>

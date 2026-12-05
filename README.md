@@ -7,7 +7,7 @@ Drei Stufen, eingestellt hinter dem Zahnrad (2 Sekunden halten) oder mit `?stufe
 
 1. **Ein Kreis:** Zwei Zahlen (oder Würfelbilder), die kleinere antippen. Ein einziger großer Knopf („Zeig es mir“ / „Weiter“), auch mit Taster.
 2. **Kleines Netz:** 4 Leitungen, 5 Kreise in 3 Schichten. Erst tippen, welche Zahl ganz oben landet, dann bei jedem Kreis „Tauschen oder bleiben?“. „Zeig es mir“ führt den Schritt vor.
-3. **Großes Netz:** 6 Leitungen wie auf dem Schulhof. *Durchlauf* mit Schritten, Schichten und Raten; *Selbst bauen* mit Prüfen (alle 720 Reihenfolgen) und „Ist jeder Vergleich nötig?“. Forscheraufgaben stehen in der App.
+3. **Großes Netz:** 6 Leitungen wie auf dem Schulhof. *Durchlauf* mit Schritten, Schichten und Raten; *Selbst bauen* mit Prüfen (alle 720 Reihenfolgen) und „Ist jeder Vergleich nötig?“. *Fehler-Detektiv*: Im Schulhof-Netz fehlt ein Kreis. Zahlen finden, bei denen es schiefgeht, dann den fehlenden Kreis ergänzen. Forscheraufgaben stehen in der App.
 
 Einstellbar: Zahlen oder Punkte (Stufe 1 und 2), Vorlesen, Töne.
 

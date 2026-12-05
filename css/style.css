@@ -8,7 +8,8 @@ b.norm { font-weight: 400; color: var(--akzent-text); }
 
 .stufenname { margin: 0; color: var(--leise); }
 .kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--a-2); padding: calc(env(safe-area-inset-top, 0px) + var(--a-2)) 0 var(--a-2); }
-.reiter { display: flex; gap: var(--a-1); }
+.reiter { display: flex; flex-wrap: wrap; gap: var(--a-1); }
+.reiter .knopf { padding: 0 var(--a-2); }
 .reiter .knopf[aria-selected="true"] { background: var(--app-akzent); border-color: var(--dunkelblau); }
 
 .zweispaltig { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--a-3); align-items: start; }
