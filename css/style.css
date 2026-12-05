@@ -132,3 +132,5 @@ dialog select { max-width: 100%; }
 .zahlkarte text { fill: var(--dunkelblau); font-family: var(--schrift); font-size: 44px; text-anchor: middle; dominant-baseline: central; }
 .zahlkarte.wackel { animation: wackel .4s ease; }
 .zahlkarte rect { fill: var(--gelb); stroke: var(--dunkelblau); stroke-width: 3; }
+.dia .tok circle.treff { fill: transparent !important; stroke: none !important; }
+.dia.waehlbar .tok.dim { cursor: default; }

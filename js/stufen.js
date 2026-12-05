@@ -119,8 +119,9 @@ const S1 = { netz: [[0, 1]], lay: layout([[0, 1]], 2), werte: [1, 2], fertig: fa
 const hostS1 = $("diaS1");
 function s1Neu() {
   S1.werte = ziehe(2); S1.fertig = false;
-  zeichne(hostS1, true, { lay: S1.lay, netz: S1.netz, werte: S1.werte, anzeige: einst.anzeige, tr: 22 });
+  zeichne(hostS1, true, { lay: S1.lay, netz: S1.netz, werte: S1.werte, anzeige: einst.anzeige, tr: 22, treff: 30 });
   setzeToken(hostS1, S1.lay, S1.werte, 0, true);
+  waehlbar(hostS1, true, k => `Zahl: ${wort(S1.werte[k])}`);
   fuelleKarten($("kartenS1"), S1.werte);
   $("kartenS1").hidden = false;
   melde($("frageS1"), frageText(), "");
@@ -128,19 +129,20 @@ function s1Neu() {
 }
 function s1Zeige(selbst) {
   S1.fertig = true;
+  waehlbar(hostS1, false, null);
   $("kartenS1").hidden = true;
   setzeToken(hostS1, S1.lay, S1.werte, 1, true);
   hostS1.querySelector(".vgl").classList.add("aktiv");
   melde($("frageS1"), (selbst ? "Richtig! " : "") + ergebnisText(S1.werte[0] > S1.werte[1]), selbst ? "richtig" : "");
   const b = $("hauptS1"); b.textContent = "Weiter"; b.className = "knopf gruen gross";
 }
-Array.from($("kartenS1").children).forEach(b => {
-  b.onclick = () => {
-    if (S1.fertig) return;
-    if (+b.dataset.wert === Math.min(...S1.werte)) s1Zeige(true);
-    else { wackeln(b); melde($("frageS1"), nochmalText(), "nochmal"); }
-  };
-});
+function s1Antippen(wert, g) {
+  if (S1.fertig) return;
+  if (wert === Math.min(...S1.werte)) s1Zeige(true);
+  else { wackeln(g); melde($("frageS1"), nochmalText(), "nochmal"); }
+}
+Array.from($("kartenS1").children).forEach(b => { b.onclick = () => s1Antippen(+b.dataset.wert, b); });
+auswahlEreignis(hostS1, (k, g) => s1Antippen(S1.werte[k], g));
 $("hauptS1").onclick = () => { if (S1.fertig) s1Neu(); else s1Zeige(false); };
 
 // ---------- Stufe 2: kleines Netz ----------
@@ -152,7 +154,7 @@ const hostS2 = $("diaS2");
 function s2Neu() {
   do { S2.werte = ziehe(4); } while (sortiert(S2.werte));
   S2.phase = "frage"; S2.pos = 0;
-  zeichne(hostS2, true, { lay: S2.lay, netz: S2.netz, werte: S2.werte, anzeige: einst.anzeige, tr: 18 });
+  zeichne(hostS2, true, { lay: S2.lay, netz: S2.netz, werte: S2.werte, anzeige: einst.anzeige, tr: 18, treff: 25 });
   s2Zeige(frageText(), "");
 }
 // Bild, Karten und Knopf passend zur Phase
@@ -177,6 +179,9 @@ function s2Zeige(t, art) {
     g.classList.toggle("naechste", !!fokus && idx === fokus.idx);
     g.classList.toggle("zukunft", L.ord.findIndex(it => it.idx === idx) >= S2.pos && !(fokus && idx === fokus.idx));
   });
+  // Antippbar sind nur die zwei Zahlen, die dran sind
+  waehlbar(hostS2, !!fokus, k => `Zahl: ${wort(S2.werte[k])}`);
+  hostS2.querySelectorAll(".tok:not(.fokus)").forEach(g => { g.removeAttribute("tabindex"); g.removeAttribute("role"); g.removeAttribute("aria-label"); });
   // Große Karten: oben liegt die Zahl auf der oberen Leitung, unten die auf der unteren
   const karten = $("kartenS2");
   karten.hidden = !fokus;
@@ -203,15 +208,14 @@ function s2Weiter() {
   S2.phase = "frage";
   s2Zeige(frageText(), "");
 }
-Array.from($("kartenS2").children).forEach(b => {
-  b.onclick = () => {
-    if (S2.phase !== "frage") return;
-    const it = S2.lay.ord[S2.pos], an = ablauf(S2.lay, S2.werte, S2.pos).an;
-    const lo = Math.min(an[it.i].v, an[it.j].v);
-    if (+b.dataset.wert === lo) s2Rechne(true);
-    else { wackeln(b); melde($("frageS2"), nochmalText(), "nochmal"); }
-  };
-});
+function s2Antippen(wert, g) {
+  if (S2.phase !== "frage") return;
+  const it = S2.lay.ord[S2.pos], an = ablauf(S2.lay, S2.werte, S2.pos).an;
+  if (wert === Math.min(an[it.i].v, an[it.j].v)) s2Rechne(true);
+  else { wackeln(g); melde($("frageS2"), nochmalText(), "nochmal"); }
+}
+Array.from($("kartenS2").children).forEach(b => { b.onclick = () => s2Antippen(+b.dataset.wert, b); });
+auswahlEreignis(hostS2, (k, g) => { if (g.classList.contains("fokus")) s2Antippen(S2.werte[k], g); });
 $("hauptS2").onclick = () => {
   if (S2.phase === "frage") s2Rechne(false);
   else if (S2.phase === "antwort") s2Weiter();

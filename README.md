@@ -9,7 +9,7 @@ Drei Stufen, eingestellt hinter dem Zahnrad (2 Sekunden halten) oder mit `?stufe
 2. **Kleines Netz:** 4 Leitungen, 5 Kreise in 3 Schichten. Bei jedem Kreis warten die zwei Zahlen, die dran sind, gelb direkt vor dem Kreis (die anderen sind blass). Dieselben zwei stehen groß unter dem Bild: die kleinere antippen. Ein großer Knopf („Zeig es mir“ / „Weiter“) führt durch, auch mit Taster.
 3. **Großes Netz:** 6 Leitungen wie auf dem Schulhof. *Durchlauf* mit Schritten, Schichten und Raten; *Selbst bauen* mit Prüfen (alle 720 Reihenfolgen) und „Ist jeder Vergleich nötig?“. *Selbst bauen* hat auch „Drucken“: eine Kreide-Vorlage in Schwarz-Weiß (A4 quer) für den Schulhof. *Fehler-Detektiv*: Im Schulhof-Netz fehlt ein Kreis. Zahlen finden, bei denen es schiefgeht, dann den fehlenden Kreis ergänzen. Forscheraufgaben stehen in der App.
 
-Einstellbar (Stufe 1 und 2): Anzeige als Zahlen, Punkte (Würfelbild), Buchstaben oder Wörter (alphabetisch nach dem ersten Buchstaben), dazu Vorlesen und Töne. In beiden Stufen stehen die zwei Zahlen, die dran sind, groß als Karten unter dem Bild.
+Einstellbar (Stufe 1 und 2): Anzeige als Zahlen, Punkte (Würfelbild), Buchstaben oder Wörter (alphabetisch nach dem ersten Buchstaben), dazu Vorlesen und Töne. In beiden Stufen stehen die zwei Zahlen, die dran sind, groß als Karten unter dem Bild. Antippen kann man die Karten oder die gelben Zahlen im Bild.
 
 **Aufs iPad:** Seite in Safari öffnen, „Teilen → Zum Home-Bildschirm“, einmal mit Internet öffnen
 und auf „Bereit für offline.“ warten.
