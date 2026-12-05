@@ -147,3 +147,44 @@ dialog select { max-width: 100%; }
 .feld64.fehl { background: var(--orange); }
 .feld64 span { font-size: var(--gr-1); letter-spacing: .08em; }
 .feld64 small { font-size: 14px; }
+
+/* ---------- Alles auf einen iPad-Bildschirm im Querformat ---------- */
+.links, .rechts { display: flex; flex-direction: column; gap: var(--a-2); min-width: 0; }
+@media screen and (min-width: 860px) and (orientation: landscape) {
+  html { height: 100%; }
+  body { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; padding: 0 var(--a-2); }
+  .kopf { flex: none; flex-wrap: nowrap; padding: calc(env(safe-area-inset-top, 0px) + 8px) 64px 8px 0; gap: var(--a-2); }
+  .kopf > div { display: flex; align-items: baseline; gap: var(--a-2); }
+  h1 { font-size: 24px; }
+  .stufenname { font-size: 16px; }
+  .reiter { gap: 6px; }
+  .reiter .knopf { min-height: 48px; font-size: 18px; }
+  main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  main > section:not([hidden]) { flex: 1 1 auto; min-height: 0; }
+  .fuss { flex: none; margin: 4px 0; font-size: 14px; }
+
+  .zweispaltig { height: 100%; grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr); grid-template-rows: minmax(0, 1fr); align-items: stretch; gap: var(--a-2); }
+  .links, .rechts { gap: var(--a-1); min-height: 0; }
+  .rechts { overflow-y: auto; padding-right: 2px; }
+  .links > .dia { flex: 1 1 0; min-height: 0; display: flex; align-items: center; overflow: hidden; }
+  .dia svg { height: 100%; min-width: 0; max-width: 100%; }
+  .karte { padding: var(--a-1) var(--a-2); }
+  .hinweis { font-size: 18px; }
+  .erklaerung { font-size: 20px; min-height: 0; padding: var(--a-1) var(--a-2); }
+  .links .erklaerung { flex: none; }
+  .zahlen { margin-bottom: var(--a-1); }
+  fieldset.karte > label + label { margin-top: 4px; }
+  .ergebnis p { padding: var(--a-1) var(--a-2); }
+
+  /* Stufe 1 und 2: Bild links, Frage, Karten und Knopf rechts */
+  .stufe { display: grid; max-width: none; margin: 0; height: 100%; gap: var(--a-2);
+    grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr); grid-template-rows: auto auto auto 1fr; align-content: center; }
+  .stufe > .dia { grid-column: 1; grid-row: 1 / span 4; align-self: stretch; display: flex; align-items: center; overflow: hidden; min-height: 0; }
+  .stufe > :not(.dia) { grid-column: 2; }
+  .stufe .erklaerung.gross { font-size: var(--gr-3); }
+  .stufe .karten { gap: var(--a-1); }
+  .stufe .zahlkarte { min-height: 96px; }
+  .stufe .zahlkarte svg { height: 80px; }
+  .stufe .zahlkarte svg[style] { width: 180px; }
+}
+.kompakt .leise-text { margin: 0 0 4px; }

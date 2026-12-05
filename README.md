@@ -11,6 +11,8 @@ Drei Stufen, eingestellt hinter dem Zahnrad (2 Sekunden halten) oder mit `?stufe
 
 Einstellbar (Stufe 1 und 2): Anzeige als Zahlen, Punkte (Würfelbild), Buchstaben oder Wörter (alphabetisch nach dem ersten Buchstaben), dazu Vorlesen und Töne. In beiden Stufen stehen die zwei Zahlen, die dran sind, groß als Karten unter dem Bild. Antippen kann man die Karten oder die gelben Zahlen im Bild.
 
+**Layout:** Im Querformat (ab 860 px Breite) passt jede Ansicht ohne Scrollen auf den Bildschirm: Bild links, Bedienung rechts. Im Hochformat und auf kleinen Geräten läuft die Seite untereinander.
+
 **Aufs iPad:** Seite in Safari öffnen, „Teilen → Zum Home-Bildschirm“, einmal mit Internet öffnen
 und auf „Bereit für offline.“ warten.
 

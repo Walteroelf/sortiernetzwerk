@@ -28,8 +28,28 @@
   <!-- ================= Durchlauf ================= -->
   <section id="lauf" role="tabpanel" aria-labelledby="tabLauf">
     <div class="zweispaltig">
-      <div class="karte dia" id="diaLauf"></div>
-      <div class="steuerung">
+      <div class="links">
+        <div class="karte dia" id="diaLauf"></div>
+        <p id="erklaerung" class="erklaerung" role="status" aria-live="polite"></p>
+
+        <div class="reihe" id="ratenKnoepfe" hidden>
+          <button id="tauschen" class="knopf gelb">Tauschen</button>
+          <button id="bleiben" class="knopf gelb">Bleiben</button>
+        </div>
+        <div class="reihe" id="gehKnoepfe">
+          <button id="zurueck" class="knopf leise">
+            <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+            Zurück</button>
+          <button id="weiter" class="knopf gruen">Weiter
+            <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+        <div class="reihe">
+          <button id="vonVorn" class="knopf leise">Von vorn</button>
+          <button id="durch" class="knopf leise">Ganz durch</button>
+        </div>
+
+      </div>
+      <div class="rechts">
         <p class="hinweis">In jedem Kreis vergleichen zwei Zahlen. Die <b class="norm">kleinere</b> geht nach <b class="norm">oben</b>, die größere nach unten.</p>
 
         <fieldset class="karte">
@@ -54,24 +74,6 @@
           <label class="wahl"><input type="checkbox" id="raten"> Ich rate zuerst: tauschen oder bleiben?</label>
         </fieldset>
 
-        <p id="erklaerung" class="erklaerung" role="status" aria-live="polite"></p>
-
-        <div class="reihe" id="ratenKnoepfe" hidden>
-          <button id="tauschen" class="knopf gelb">Tauschen</button>
-          <button id="bleiben" class="knopf gelb">Bleiben</button>
-        </div>
-        <div class="reihe" id="gehKnoepfe">
-          <button id="zurueck" class="knopf leise">
-            <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-            Zurück</button>
-          <button id="weiter" class="knopf gruen">Weiter
-            <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-        </div>
-        <div class="reihe">
-          <button id="vonVorn" class="knopf leise">Von vorn</button>
-          <button id="durch" class="knopf leise">Ganz durch</button>
-        </div>
-
         <details class="karte" id="alle64" hidden>
           <summary>Alle 64 Folgen testen</summary>
           <p id="summe64" class="hinweis"></p>
@@ -84,42 +86,42 @@
   <!-- ================= Selbst bauen ================= -->
   <section id="bau" role="tabpanel" aria-labelledby="tabBau" hidden>
     <div class="zweispaltig">
-      <div class="karte dia" id="diaBau"></div>
-      <div class="steuerung">
-        <p class="hinweis" id="bauHinweis">Tippe nacheinander auf <b class="norm">zwei Leitungen</b>. Dazwischen entsteht ein Kreis (ein Vergleich). Tippe auf einen Kreis im Bild, dann ist er wieder weg.</p>
-
-        <fieldset class="karte">
-          <legend>Neuer Vergleich</legend>
-          <div class="leitungen" id="leitungen"></div>
-        </fieldset>
-
+      <div class="links">
+        <div class="karte dia" id="diaBau"></div>
         <p id="zaehler" class="zaehler" aria-live="polite"></p>
+
+        <div id="ergebnis" class="ergebnis" role="status" aria-live="polite"></div>
+
+      </div>
+      <div class="rechts">
+        <p class="hinweis" id="bauHinweis">Zwischen zwei Leitungen entsteht ein <b class="norm">Kreis</b> (ein Vergleich). Tippe auf einen Kreis im Bild, dann ist er wieder weg.</p>
+
+        <div class="kompakt">
+          <p class="leise-text">Neuer Vergleich: erst die eine, dann die andere Leitung antippen</p>
+          <div class="leitungen" id="leitungen"></div>
+        </div>
 
         <div class="reihe">
           <button id="rueckgaengig" class="knopf leise">Rückgängig</button>
           <button id="leeren" class="knopf leise">Alles löschen</button>
+          <button id="drucken" class="knopf leise" title="Kreide-Vorlage für den Schulhof drucken">
+            <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z"/></svg>
+            Drucken</button>
         </div>
 
-        <fieldset class="karte">
-          <legend>Fertiges Netzwerk laden</legend>
+        <div class="kompakt">
+          <p class="leise-text">Fertiges Netz laden</p>
           <div class="reihe">
             <button class="knopf leise" data-vorlage="schulhof">Schulhof-Netz</button>
             <button class="knopf leise" data-vorlage="optimal">Kurzes Netz</button>
             <button class="knopf leise" data-vorlage="blasen">Blasen-Netz</button>
           </div>
-        </fieldset>
-
-        <div class="reihe">
-          <button id="drucken" class="knopf leise">
-            <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z"/></svg>
-            Drucken (Kreide-Vorlage)</button>
         </div>
+
         <div class="reihe">
           <button id="pruefen" class="knopf gruen">Prüfen</button>
           <button id="noetig" class="knopf leise">Ist jeder Vergleich nötig?</button>
         </div>
-        <div id="ergebnis" class="ergebnis" role="status" aria-live="polite"></div>
-
         <details class="karte aufgaben">
           <summary>Forscheraufgaben</summary>
           <ol>
@@ -135,12 +137,15 @@
     </div>
   </section>
 
-
   <!-- ================= Fehler-Detektiv ================= -->
   <section id="det" role="tabpanel" aria-labelledby="tabDet" hidden>
     <div class="zweispaltig">
-      <div class="karte dia" id="diaDet"></div>
-      <div class="steuerung">
+      <div class="links">
+        <div class="karte dia" id="diaDet"></div>
+        <p id="detErkl" class="erklaerung" role="status" aria-live="polite"></p>
+
+      </div>
+      <div class="rechts">
         <p class="hinweis">In diesem Netz <b class="norm">fehlt ein Kreis</b>. Darum sortiert es nicht immer. Finde Zahlen, bei denen es schiefgeht.</p>
 
         <fieldset class="karte">
@@ -151,8 +156,6 @@
             <button id="detTesten" class="knopf gruen">Testen</button>
           </div>
         </fieldset>
-
-        <p id="detErkl" class="erklaerung" role="status" aria-live="polite"></p>
 
         <fieldset class="karte" id="detRepar" hidden>
           <legend>Welcher Kreis fehlt?</legend>
