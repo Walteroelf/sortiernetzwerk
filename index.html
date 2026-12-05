@@ -16,7 +16,7 @@
 </head>
 <body>
 <header class="kopf">
-  <h1>Sortiernetzwerk</h1>
+  <div><h1>Sortiernetzwerk</h1><p id="stufenname" class="stufenname"></p></div>
   <nav class="reiter" role="tablist" aria-label="Bereiche">
     <button class="knopf" role="tab" id="tabLauf" aria-selected="true" aria-controls="lauf">Durchlauf</button>
     <button class="knopf leise" role="tab" id="tabBau" aria-selected="false" aria-controls="bau">Selbst bauen</button>
@@ -119,10 +119,58 @@
       </div>
     </div>
   </section>
+
+  <!-- ================= Stufe 1: Ein Kreis ================= -->
+  <section id="s1" class="stufe" hidden>
+    <div class="karte dia einfach gross" id="diaS1"></div>
+    <p id="frageS1" class="erklaerung gross" role="status" aria-live="polite"></p>
+    <button id="hauptS1" class="knopf gelb gross">Zeig es mir</button>
+  </section>
+
+  <!-- ================= Stufe 2: Kleines Netz ================= -->
+  <section id="s2" class="stufe" hidden>
+    <div class="karte dia einfach" id="diaS2"></div>
+    <p id="frageS2" class="erklaerung gross" role="status" aria-live="polite"></p>
+    <div class="reihe" id="knoepfeS2" hidden>
+      <button id="tauschen2" class="knopf gelb gross">
+        <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4c6 0 6 10 12 10M4 17h4c6 0 6-10 12-10M17 4l3 3-3 3M17 14l3 3-3 3"/></svg>
+        Tauschen</button>
+      <button id="bleiben2" class="knopf gelb gross">
+        <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M17 4l3 3-3 3M17 14l3 3-3 3"/></svg>
+        Bleiben</button>
+    </div>
+    <button id="hauptS2" class="knopf leise gross">Ohne Tipp starten</button>
+  </section>
 </main>
 
 <footer class="fuss">© 2026 Walteroelf · Work in Progress · <a href="LICENSE.md">CC BY-NC-SA 4.0</a><span id="offline"></span></footer>
 
+<button id="zahnrad" class="zahnrad" aria-label="Einstellungen öffnen (2 Sekunden halten)">
+  <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+</button>
+
+<dialog id="menue">
+  <div class="dialog-kopf"><h2>Einstellungen</h2><button id="menueZu" class="knopf">Fertig</button></div>
+  <fieldset class="karte">
+    <legend>Stufe</legend>
+    <div class="stufenwahl" id="stufenWahl">
+      <button class="knopf leise" data-stufe="1" aria-pressed="false">1 · Ein Kreis</button>
+      <button class="knopf leise" data-stufe="2" aria-pressed="false">2 · Kleines Netz</button>
+      <button class="knopf leise" data-stufe="3" aria-pressed="false">3 · Großes Netz</button>
+    </div>
+    <p class="leise-text">Tipp: Hängt man <b class="norm">?stufe=1</b>, <b class="norm">?stufe=2</b> oder <b class="norm">?stufe=3</b> an die Adresse, öffnet die App gleich in dieser Stufe. So kann jedes Kind ein eigenes Symbol auf dem Home-Bildschirm haben.</p>
+  </fieldset>
+  <fieldset class="karte" id="anzeigeBox">
+    <legend>Stufe 1 und 2</legend>
+    <label>Anzeige
+      <select id="anzeige"><option value="zahlen">Zahlen</option><option value="punkte">Punkte (Würfelbild)</option></select>
+    </label>
+  </fieldset>
+  <label class="wahl"><input type="checkbox" id="vorlesen"> Vorlesen</label>
+  <label class="wahl"><input type="checkbox" id="toene"> Töne</label>
+</dialog>
+
 <script src="js/app.js"></script>
+<script src="js/stufen.js"></script>
 </body>
 </html>

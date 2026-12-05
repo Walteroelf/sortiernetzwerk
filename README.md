@@ -3,8 +3,13 @@
 Digitale Vertiefung zum Schulhof-Spiel „Sortiernetzwerk“ (6 Leitungen). Läuft nach dem ersten Öffnen offline,
 speichert nur das selbst gebaute Netzwerk auf dem Gerät.
 
-- **Durchlauf:** Zahlen laufen durch das Netzwerk, Schritt für Schritt oder Schicht für Schicht. Auf Wunsch raten die Schüler vor jedem Vergleich: tauschen oder bleiben?
-- **Selbst bauen:** Vergleiche setzen, mit „Prüfen“ alle 720 Reihenfolgen testen, mit „Ist jeder Vergleich nötig?“ überflüssige Vergleiche finden. Forscheraufgaben stehen in der App.
+Drei Stufen, eingestellt hinter dem Zahnrad (2 Sekunden halten) oder mit `?stufe=1`, `?stufe=2`, `?stufe=3` an der Adresse:
+
+1. **Ein Kreis:** Zwei Zahlen (oder Würfelbilder), die kleinere antippen. Ein einziger großer Knopf („Zeig es mir“ / „Weiter“), auch mit Taster.
+2. **Kleines Netz:** 4 Leitungen, 5 Kreise in 3 Schichten. Erst tippen, welche Zahl ganz oben landet, dann bei jedem Kreis „Tauschen oder bleiben?“. „Zeig es mir“ führt den Schritt vor.
+3. **Großes Netz:** 6 Leitungen wie auf dem Schulhof. *Durchlauf* mit Schritten, Schichten und Raten; *Selbst bauen* mit Prüfen (alle 720 Reihenfolgen) und „Ist jeder Vergleich nötig?“. Forscheraufgaben stehen in der App.
+
+Einstellbar: Zahlen oder Punkte (Stufe 1 und 2), Vorlesen, Töne.
 
 **Aufs iPad:** Seite in Safari öffnen, „Teilen → Zum Home-Bildschirm“, einmal mit Internet öffnen
 und auf „Bereit für offline.“ warten.

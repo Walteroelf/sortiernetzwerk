@@ -15,8 +15,8 @@ const $ = id => document.getElementById(id);
 const SVGNS = "http://www.w3.org/2000/svg";
 
 // ---------- Rechnen ----------
-function schichten(netz) {
-  const letzte = Array(N).fill(-1);
+function schichten(netz, n = N) {
+  const letzte = Array(n).fill(-1);
   return netz.map((c, idx) => {
     const l = Math.max(letzte[c[0]], letzte[c[1]]) + 1;
     letzte[c[0]] = letzte[c[1]] = l;
@@ -28,10 +28,10 @@ function schichten(netz) {
 const LANE = 60, OBEN = 70, SP = 96, ERSTE = 140, RK = 20, INX = 40, KASTEN = 34;
 const laneY = w => OBEN + w * LANE;
 
-function layout(netz) {
-  const items = schichten(netz);
+function layout(netz, n = N) {
+  const items = schichten(netz, n);
   const nl = items.reduce((m, it) => Math.max(m, it.layer + 1), 0);
-  let maxY = laneY(N - 1);
+  let maxY = laneY(n - 1);
   for (let l = 0; l < nl; l++) {
     const gr = items.filter(it => it.layer === l).sort((a, b) => (a.i + a.j) - (b.i + b.j) || a.i - b.i);
     let prev = -1e9;
@@ -43,7 +43,7 @@ function layout(netz) {
   }
   const ord = items.slice().sort((a, b) => a.layer - b.layer || a.idx - b.idx);
   const outX = ERSTE + (Math.max(nl, 1) - 1) * SP + 96;
-  return { items, ord, nl, outX, breite: outX + 50, hoehe: maxY + 60 };
+  return { n, items, ord, nl, outX, breite: outX + 50, hoehe: maxY + 60 };
 }
 
 function ablauf(lay, werte, pos) {
@@ -115,23 +115,31 @@ function kante(ax, ay, bx, by, pfeil) {
   return el("path", { class: "kante", d: `M${ax} ${ay} C${ax + d} ${ay} ${bx - d} ${by} ${bx} ${by}`, "marker-end": `url(#${pfeil})` });
 }
 
-function zeichne(host, mitZahlen) {
+// Würfelbild: 1 bis 6 Punkte im Kreis
+const PUNKTE = { 1: [[0,0]], 2: [[-1,-1],[1,1]], 3: [[-1,-1],[0,0],[1,1]], 4: [[-1,-1],[1,-1],[-1,1],[1,1]],
+  5: [[-1,-1],[1,-1],[0,0],[-1,1],[1,1]], 6: [[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]] };
+function punkte(v, r) {
+  return (PUNKTE[v] || []).map(([a, b]) => el("circle", { class: "pt", cx: a * r * 0.42, cy: b * r * 0.42, r: r * 0.16 }));
+}
+
+function zeichne(host, mitZahlen, ctx = {}) {
+  const L = ctx.lay || lay, n = L.n, vals = ctx.werte || werte, nc = ctx.netz || netz;
   const pf = "pfeil-" + host.id;
-  const svg = el("svg", { viewBox: `0 0 ${lay.breite} ${lay.hoehe}`, role: "img",
-    "aria-label": `Sortiernetzwerk mit ${N} Leitungen, ${netz.length} Vergleichen und ${lay.nl} Schichten` });
+  const svg = el("svg", { viewBox: `0 0 ${L.breite} ${L.hoehe}`, role: "img",
+    "aria-label": `Sortiernetzwerk mit ${n} Leitungen, ${nc.length} Vergleichen und ${L.nl} Schichten` });
   svg.appendChild(el("defs", {}, [el("marker", { id: pf, viewBox: "0 0 12 12", refX: 11, refY: 6, markerWidth: 12, markerHeight: 12, markerUnits: "userSpaceOnUse", orient: "auto" },
     [el("path", { class: "spitze", d: "M1 1 L11 6 L1 11 Z" })])]));
   svg.appendChild(text("IN", { class: "etikett", x: INX, y: 26, "text-anchor": "middle" }));
-  svg.appendChild(text("OUT", { class: "etikett", x: lay.outX, y: 26, "text-anchor": "middle" }));
-  for (let l = 0; l < lay.nl; l++) svg.appendChild(text("Schicht " + (l + 1), { class: "schichtname", x: ERSTE + l * SP, y: 26, "text-anchor": "middle" }));
+  svg.appendChild(text("OUT", { class: "etikett", x: L.outX, y: 26, "text-anchor": "middle" }));
+  for (let l = 0; l < L.nl; l++) svg.appendChild(text("Schicht " + (l + 1), { class: "schichtname", x: ERSTE + l * SP, y: 26, "text-anchor": "middle" }));
   // Kästen
-  for (let w = 0; w < N; w++) for (const x of [INX, lay.outX]) {
+  for (let w = 0; w < n; w++) for (const x of [INX, L.outX]) {
     svg.appendChild(el("rect", { class: "kasten", x: x - KASTEN / 2, y: laneY(w) - KASTEN / 2, width: KASTEN, height: KASTEN, rx: 4 }));
     svg.appendChild(text(w + 1, { class: "kastenzahl", x, y: laneY(w) + 1 }));
   }
   // Kanten: je Leitung vom Eingang über alle Kreise bis zum Ausgang
-  for (let w = 0; w < N; w++) {
-    const folge = lay.items.filter(it => it.i === w || it.j === w).sort((a, b) => a.layer - b.layer);
+  for (let w = 0; w < n; w++) {
+    const folge = L.items.filter(it => it.i === w || it.j === w).sort((a, b) => a.layer - b.layer);
     let ax = INX + KASTEN / 2, ay = laneY(w);
     for (const it of folge) {
       const oben = w === it.i;
@@ -139,10 +147,10 @@ function zeichne(host, mitZahlen) {
       svg.appendChild(kante(ax, ay, bx, by, pf));
       ax = it.x + RK * 0.8; ay = it.y + (oben ? -RK * 0.6 : RK * 0.6);
     }
-    svg.appendChild(kante(ax, ay, lay.outX - KASTEN / 2 - 3, laneY(w), pf));
+    svg.appendChild(kante(ax, ay, L.outX - KASTEN / 2 - 3, laneY(w), pf));
   }
   // Kreise
-  for (const it of lay.items) {
+  for (const it of L.items) {
     const g = el("g", { class: "vgl", "data-idx": it.idx });
     g.appendChild(el("circle", { class: "halo", cx: it.x, cy: it.y, r: RK + 7 }));
     g.appendChild(el("circle", { class: "knoten", cx: it.x, cy: it.y, r: RK }));
@@ -153,8 +161,10 @@ function zeichne(host, mitZahlen) {
     svg.appendChild(g);
   }
   if (mitZahlen) {
-    werte.forEach((v, k) => {
-      svg.appendChild(el("g", { class: "tok", "data-t": k }, [el("circle", { r: 17 }), text(v, {})]));
+    const r = ctx.tr || 17;
+    vals.forEach((v, k) => {
+      const inhalt = ctx.anzeige === "punkte" ? punkte(v, r) : [text(v, {})];
+      svg.appendChild(el("g", { class: "tok", "data-t": k }, [el("circle", { r }), ...inhalt]));
     });
   }
   host.replaceChildren(svg);

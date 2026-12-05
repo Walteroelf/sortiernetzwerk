@@ -6,6 +6,7 @@ body { background: var(--hg); padding: 0 var(--a-2) var(--a-2); }
 h1 { margin: 0; font-size: var(--gr-3); line-height: 1.2; font-weight: 400; }
 b.norm { font-weight: 400; color: var(--akzent-text); }
 
+.stufenname { margin: 0; color: var(--leise); }
 .kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--a-2); padding: calc(env(safe-area-inset-top, 0px) + var(--a-2)) 0 var(--a-2); }
 .reiter { display: flex; gap: var(--a-1); }
 .reiter .knopf[aria-selected="true"] { background: var(--app-akzent); border-color: var(--dunkelblau); }
@@ -69,3 +70,31 @@ fieldset.karte > label + label { margin-top: var(--a-1); }
 .dia .tok text { fill: var(--dunkelblau); font-size: 20px; text-anchor: middle; dominant-baseline: central; }
 .dia .tok.sortiert circle { fill: var(--gruen); }
 .dia .tok.falsch circle { fill: var(--orange); }
+
+/* ---------- Stufen 1 und 2 ---------- */
+.stufe { display: flex; flex-direction: column; gap: var(--a-2); max-width: 720px; margin: 0 auto; }
+.stufe .dia svg { min-width: 0; }
+.dia.einfach .kastenzahl, .dia.einfach .schichtname { display: none; }
+.knopf.gross { min-height: 72px; font-size: var(--gr-3); }
+.erklaerung.gross { font-size: var(--gr-3); min-height: 3.4em; display: flex; align-items: center; }
+.stufe .reihe > .knopf { flex: 1 1 200px; }
+.dia .tok .pt { fill: var(--dunkelblau); stroke: none; }
+.dia.waehlbar .tok { cursor: pointer; }
+.dia.waehlbar .tok circle:first-child { stroke-width: 4; }
+.dia .tok.getippt circle:first-child { fill: var(--gelb); }
+.dia .tok.wackel > circle:first-child { transform-box: fill-box; transform-origin: center; animation: wackel .4s ease; }
+@keyframes wackel { 25% { transform: scale(.85); } 75% { transform: scale(1.12); } }
+
+.zahnrad { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 12px); right: 12px; width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--rand); background: var(--karte); display: grid; place-items: center; padding: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; z-index: 5; }
+.zahnrad.haelt { background: conic-gradient(var(--gelb) var(--anteil, 0%), var(--karte) 0); color: var(--dunkelblau); }
+.kopf { padding-right: 60px; }
+dialog { overflow-x: hidden; width: min(96vw, 560px); max-height: 92dvh; border: 2px solid var(--rand); border-radius: var(--rundung-gross); background: var(--karte); color: var(--text); padding: var(--a-3); }
+dialog::backdrop { background: rgb(13 43 78 / .6); }
+dialog .karte { margin-bottom: var(--a-2); }
+dialog label { margin-bottom: var(--a-1); }
+dialog select { max-width: 100%; }
+.dialog-kopf { flex-wrap: wrap; display: flex; justify-content: space-between; align-items: center; gap: var(--a-2); margin-bottom: var(--a-2); }
+.dialog-kopf h2 { margin: 0; }
+.stufenwahl { display: flex; flex-direction: column; gap: var(--a-1); }
+.stufenwahl .knopf[aria-pressed="true"] { background: var(--app-akzent); border-color: var(--dunkelblau); }
+.leise-text { color: var(--leise); font-size: 16px; margin: var(--a-1) 0 0; }
